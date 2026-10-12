@@ -9,12 +9,13 @@ Install:  pip install mediapipe opencv-python numpy
 
 Usage:
     python finger_curl_tasks.py                 # normal mode
-    python finger_curl_tasks.py --debug         # live sliders for max flexion + smoothing
+    python finger_curl_tasks.py --debug         # sliders show the live angle of every joint
     python finger_curl_tasks.py --smoothing 0.3 # set initial smoothing (0-0.95)
     python finger_curl_tasks.py --camera 1      # choose camera index
 
 Keys:  q / ESC = quit
-       p       = (debug) print the current tuned values, ready to paste in code
+       p       = (debug) print a snapshot of the current joint angles
+                 (open hand -> copy as MIN_FLEXION, fist -> copy as MAX_FLEXION)
 """
 
 import argparse
@@ -42,29 +43,37 @@ FINGERS = {
     "Pinky":  [0, 17, 18, 19, 20],
 }
 
-# Default max flexion (degrees) for the 3 joints of each finger.
-# Thumb: CMC, MCP, IP  |  Others: MCP, PIP, DIP
-DEFAULT_MAX_FLEXION = {
-    "Thumb":  [40, 60, 80],
-    "Index":  [90, 105, 80],
-    "Middle": [90, 105, 80],
-    "Ring":   [90, 105, 80],
-    "Pinky":  [90, 105, 80],
+JOINT_NAMES = {
+    "Thumb":  ["CMC", "MCP", "IP"],
+    "Index":  ["MCP", "PIP", "DIP"],
+    "Middle": ["MCP", "PIP", "DIP"],
+    "Ring":   ["MCP", "PIP", "DIP"],
+    "Pinky":  ["MCP", "PIP", "DIP"],
 }
 
-# Default min flexion (degrees) = the angle your joint reads when the finger is
-# fully extended. Raise it if an open hand doesn't reach 0%.
+# Max flexion (degrees) for the 3 joints of each finger -> 100% curl.
+# Thumb: CMC, MCP, IP  |  Others: MCP, PIP, DIP
+DEFAULT_MAX_FLEXION = {
+    "Thumb":  [20, 8, 20],
+    "Index":  [90, 90, 60],
+    "Middle": [90, 70, 90],
+    "Ring":   [95, 60, 80],
+    "Pinky":  [95, 70, 90],
+}
+
+# Min flexion (degrees) = the angle your joint reads when the finger is
+# fully extended -> 0% curl. Raise it if an open hand doesn't reach 0%.
 DEFAULT_MIN_FLEXION = {
-    "Thumb":  [0, 0, 0],
-    "Index":  [0, 0, 0],
-    "Middle": [0, 0, 0],
-    "Ring":   [0, 0, 0],
-    "Pinky":  [0, 0, 0],
+    "Thumb":  [10, 10, 15],
+    "Index":  [29, 25, 10],
+    "Middle": [20, 25, 20],
+    "Ring":   [25, 5, 20],
+    "Pinky":  [20, 5, 15],
 }
 
 DEFAULT_SMOOTHING = 0.5  # 0 = none, closer to 1 = heavier smoothing
 
-DEBUG_WIN = "Debug sliders"
+DEBUG_WIN = "Debug - joint angles"
 MAX_ANGLE_SLIDER = 180
 MAX_SMOOTH_SLIDER = 95  # -> 0.95
 
@@ -129,52 +138,54 @@ def _noop(_):
     pass
 
 
-MAX_MIN_SLIDER = 90  # min (extended) angle slider range
+def slider_name(finger, j):
+    return f"{finger} {JOINT_NAMES[finger][j]}"
 
 
-def create_debug_window(max_flexion, min_flexion, smoothing):
+def create_debug_window(smoothing):
+    """Sliders here are INDICATORS: they display the live angle of each joint
+    (0-180 deg) and are overwritten every frame. Only 'Smoothing x100' is an
+    adjustable control. Thresholds are edited in the tables at the top."""
     cv2.namedWindow(DEBUG_WIN, cv2.WINDOW_NORMAL)
-    cv2.resizeWindow(DEBUG_WIN, 500, 900)
+    cv2.resizeWindow(DEBUG_WIN, 500, 700)
     cv2.createTrackbar("Smoothing x100", DEBUG_WIN,
                        int(round(smoothing * 100)), MAX_SMOOTH_SLIDER, _noop)
-    for name in max_flexion:
+    for finger in FINGERS:
         for j in range(3):
-            cv2.createTrackbar(f"{name} J{j + 1} min", DEBUG_WIN,
-                               int(min_flexion[name][j]), MAX_MIN_SLIDER, _noop)
-            cv2.createTrackbar(f"{name} J{j + 1} max", DEBUG_WIN,
-                               int(max_flexion[name][j]), MAX_ANGLE_SLIDER, _noop)
+            cv2.createTrackbar(slider_name(finger, j), DEBUG_WIN,
+                               0, MAX_ANGLE_SLIDER, _noop)
 
 
-def read_debug_window(max_flexion, min_flexion):
-    """Reads the sliders, updates both tables in place, returns smoothing."""
-    smoothing = cv2.getTrackbarPos("Smoothing x100", DEBUG_WIN) / 100.0
-    for name in max_flexion:
+def read_smoothing():
+    return cv2.getTrackbarPos("Smoothing x100", DEBUG_WIN) / 100.0
+
+
+def update_angle_sliders(angles):
+    """angles: {finger: [a1, a2, a3]} of the first detected hand, or None
+    (no hand -> sliders go to 0)."""
+    for finger in FINGERS:
         for j in range(3):
-            min_flexion[name][j] = cv2.getTrackbarPos(f"{name} J{j + 1} min", DEBUG_WIN)
-            pos = cv2.getTrackbarPos(f"{name} J{j + 1} max", DEBUG_WIN)
-            # max must stay above min (also avoids division by zero)
-            max_flexion[name][j] = max(pos, min_flexion[name][j] + 1)
-    return smoothing
+            val = 0 if angles is None else int(round(
+                min(max(angles[finger][j], 0), MAX_ANGLE_SLIDER)))
+            cv2.setTrackbarPos(slider_name(finger, j), DEBUG_WIN, val)
 
 
-def print_tuned_values(max_flexion, min_flexion, smoothing):
-    print("\n# ---- tuned values ----")
-    print("MIN_FLEXION = {")
-    for name, vals in min_flexion.items():
-        print(f'    "{name}": {list(vals)},')
-    print("}")
-    print("MAX_FLEXION = {")
-    for name, vals in max_flexion.items():
-        print(f'    "{name}": {list(vals)},')
-    print("}")
-    print(f"SMOOTHING = {smoothing:.2f}\n")
+def print_angle_snapshot(angles):
+    if angles is None:
+        print("\n# No hand detected - nothing to print.\n")
+        return
+    print("\n# ---- joint angle snapshot (degrees) ----")
+    print("{")
+    for finger, vals in angles.items():
+        print(f'    "{finger}": [{", ".join(str(int(round(a))) for a in vals)}],')
+    print("}\n")
 
 
 # --------------------------------- main ----------------------------------
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--debug", action="store_true",
-                        help="show sliders to tune max flexion and smoothing live")
+                        help="sliders display the live angle of every joint")
     parser.add_argument("--smoothing", type=float, default=DEFAULT_SMOOTHING,
                         help="initial smoothing factor (0 - 0.95)")
     parser.add_argument("--camera", type=int, default=0, help="camera index")
@@ -186,7 +197,7 @@ def main():
     min_flexion = {k: list(v) for k, v in DEFAULT_MIN_FLEXION.items()}
     smoothing = float(np.clip(args.smoothing, 0.0, 0.95))
     if args.debug:
-        create_debug_window(max_flexion, min_flexion, smoothing)
+        create_debug_window(smoothing)
 
     options = vision.HandLandmarkerOptions(
         base_options=mp_python.BaseOptions(model_asset_path=MODEL_PATH),
@@ -200,6 +211,7 @@ def main():
     cap = cv2.VideoCapture(args.camera)
     smoothed = {}
     t0 = time.time()
+    current_angles = None  # angles of the first detected hand (debug)
 
     with vision.HandLandmarker.create_from_options(options) as landmarker:
         while cap.isOpened():
@@ -208,7 +220,7 @@ def main():
                 break
 
             if args.debug:
-                smoothing = read_debug_window(max_flexion, min_flexion)
+                smoothing = read_smoothing()
 
             frame = cv2.flip(frame, 1)
             rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
@@ -216,10 +228,14 @@ def main():
             ts_ms = int((time.time() - t0) * 1000)
             result = landmarker.detect_for_video(mp_image, ts_ms)
 
+            current_angles = None
+
             for i, world_lms in enumerate(result.hand_world_landmarks):
                 label = result.handedness[i][0].category_name
                 curls, angles = finger_curl_percentages(world_lms, max_flexion,
                                                         min_flexion)
+                if current_angles is None:
+                    current_angles = angles
 
                 prev = smoothed.get(label)
                 if prev:
@@ -244,7 +260,8 @@ def main():
                                 cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
 
             if args.debug:
-                cv2.putText(frame, f"smoothing={smoothing:.2f}  (p = print values)",
+                update_angle_sliders(current_angles)
+                cv2.putText(frame, f"smoothing={smoothing:.2f}  (p = print angles)",
                             (10, frame.shape[0] - 15),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 200, 255), 2)
 
@@ -253,7 +270,7 @@ def main():
             if key in (ord("q"), 27):
                 break
             if key == ord("p") and args.debug:
-                print_tuned_values(max_flexion, min_flexion, smoothing)
+                print_angle_snapshot(current_angles)
 
     cap.release()
     cv2.destroyAllWindows()
