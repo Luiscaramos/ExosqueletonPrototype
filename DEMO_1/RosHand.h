@@ -22,10 +22,14 @@ static const char* ROSMANO_NODO       = "esp32_mano";
 static const char* ROSMANO_TOPICO     = "esp32/sensores";
 // -----------------------------------------------------
 
+// Transporte: WiFi (UDP al agente) o cable USB (Serial)
+enum RosTransport { ROS_WIFI, ROS_SERIAL };
+
 class RosMano {
 public:
-  // Llamar una vez en setup()
-  void begin() {
+  // Llamar una vez en setup().
+  // OJO: con ROS_SERIAL micro-ROS usa el puerto Serial; no imprimir nada en Serial.
+  void begin(RosTransport transporte = ROS_WIFI) {
     allocator_ = rcl_get_default_allocator();
 
     // Memoria fija del mensaje (micro-ROS no la reserva solo)
@@ -40,6 +44,13 @@ public:
     msg_.layout.dim.size = 2;
     msg_.layout.dim.capacity = 2;
     msg_.layout.data_offset = 0;
+
+    if (transporte == ROS_SERIAL) {
+      // Cable: micro-ROS por el USB/Serial (115200 baudios)
+      set_microros_transports();
+      estado_ = ESPERANDO;
+      return;
+    }
 
     // WiFi: el ESP32 crea su propia red
     locator_.address.fromString(ROSMANO_AGENT_IP);

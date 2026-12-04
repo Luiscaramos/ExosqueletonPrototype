@@ -4,8 +4,25 @@
 #include <Wire.h>
 #include <Adafruit_VL6180X.h>
 
-//#include RosHand.h
-//#include secrets.h
+#include "RosHand.h"   // also pulls in secrets.h
+
+// ---------------------------------------------------------------------
+// ROS TRANSPORT SELECTION  <-- change this line to switch
+// ---------------------------------------------------------------------
+//   ROS_WIFI   : micro-ROS over WiFi. Serial stays free for debug prints
+//                and for typing the set point in the Serial Monitor.
+//   ROS_SERIAL : micro-ROS over the USB cable. Serial belongs to micro-ROS,
+//                so debug prints are muted and Serial set point input is off.
+const RosTransport ROS_TRANSPORT = ROS_SERIAL;
+
+// Debug output: goes to Serial in WiFi mode, is discarded in cable mode
+class NullPrint : public Print {
+public:
+  size_t write(uint8_t) override { return 1; }
+  size_t write(const uint8_t*, size_t n) override { return n; }
+};
+NullPrint nullOut;
+Print &DBG = (ROS_TRANSPORT == ROS_SERIAL) ? (Print &)nullOut : (Print &)Serial;
 
 String rxBuffer = "";
 int valor = 0;
@@ -169,6 +186,29 @@ struct Finger {
 };
 
 Finger fingers[FINGER_COUNT];
+
+// ---------------------------------------------------------------------
+// ROS 2 publishing (micro-ROS over WiFi)
+// ---------------------------------------------------------------------
+// One row per finger, all fields float (required by enviarStructs).
+// Published on topic "esp32/sensores" as Float32MultiArray, shape [4 x 4]:
+//   row i = [ distance_mm, current_mA, speed, set_point ]
+//   rows in order INDICE, MEDIO, ANULAR, MENIQUE
+// distance/current are NaN when their sensor is OFFLINE.
+// speed is the motor command -255..255 (sign = direction), set_point in mm.
+struct FingerMsg {
+  float distance_mm;
+  float current_mA;
+  float speed;
+  float set_point;
+};
+
+FingerMsg rosData[FINGER_COUNT];
+RosMano   ros;
+
+const uint32_t ROS_PUBLISH_INTERVAL_MS = 100;   // 10 Hz (VL6 updates every 100 ms)
+
+void publishFingers(void);
 // ---------------------------------------------------------------------
 // Display variables
 // ---------------------------------------------------------------------
@@ -225,6 +265,9 @@ void setup() {
 
   // Init motor
   init_motors();
+
+  // Start WiFi AP + micro-ROS (connects to the agent in the background)
+  ros.begin(ROS_TRANSPORT);
 }
 
 
@@ -276,7 +319,11 @@ void loop() {
 
   }
 
-  // 4. Mostrar cada 5 s
+  // 4. ROS: keep the connection alive and publish
+  ros.update();
+  publishFingers();
+
+  // 5. Mostrar cada 5 s
   uint32_t now = millis();
   if (now - lastDisplayMs >= DISPLAY_INTERVAL_MS) {
     lastDisplayMs = now;
@@ -286,17 +333,17 @@ void loop() {
     }
     else{
       for (uint8_t i = 0; i < 100; i++) {
-        Serial.print(motor1_calib[i]);  
+        DBG.print(motor1_calib[i]);  
       }
-      Serial.println("");
+      DBG.println("");
       count_calib = 0;
     }
     
 
 
     //displayFingers();
-    //Serial.println(nuevoValor); 
-    //Serial.println(todosEnPosicion);
+    //DBG.println(nuevoValor); 
+    //DBG.println(todosEnPosicion);
   }
 
 
@@ -316,6 +363,7 @@ void loop() {
 // ---------------------------------------------------------------------
 
 void leerSerial() {
+  if (ROS_TRANSPORT == ROS_SERIAL) return;   // Serial belongs to micro-ROS
   while (Serial.available()) {
     char c = Serial.read();
     if (c == '\n') {
@@ -408,37 +456,37 @@ void init_VL6(void) {
       uint8_t result = VL6_Write(VL6_DEFAULT_ADDR, VL6_REG_I2C_ADDR, newAddr);
 
       if (result != 0) {
-        Serial.print("Sensor ");
-        Serial.print(i + 1);
-        Serial.print(" address assignment error. Code: ");
-        Serial.println(result);
+        DBG.print("Sensor ");
+        DBG.print(i + 1);
+        DBG.print(" address assignment error. Code: ");
+        DBG.println(result);
         VL6_MarkOffline(s);
         continue;
       }
 
-      Serial.print("Sensor ");
-      Serial.print(i + 1);
-      Serial.print(" address assigned: 0x");
-      Serial.println(newAddr, HEX);
+      DBG.print("Sensor ");
+      DBG.print(i + 1);
+      DBG.print(" address assigned: 0x");
+      DBG.println(newAddr, HEX);
 
       // 2b. Verify MODEL_ID at the new address
       uint8_t modelId = 0;
       result = VL6_Read(newAddr, VL6_REG_ID, modelId);
 
       if (result != 0) {
-        Serial.print("Sensor ");
-        Serial.print(i + 1);
-        Serial.print(" MODEL_ID read error: ");
-        Serial.println(result);
+        DBG.print("Sensor ");
+        DBG.print(i + 1);
+        DBG.print(" MODEL_ID read error: ");
+        DBG.println(result);
         VL6_MarkOffline(s);
         continue;
       }
 
       if (modelId != VL6_MODEL_ID) {
-        Serial.print("Sensor ");
-        Serial.print(i + 1);
-        Serial.print(" unexpected MODEL_ID: 0x");
-        Serial.println(modelId, HEX);
+        DBG.print("Sensor ");
+        DBG.print(i + 1);
+        DBG.print(" unexpected MODEL_ID: 0x");
+        DBG.println(modelId, HEX);
         VL6_MarkOffline(s);
         continue;
       }
@@ -449,9 +497,9 @@ void init_VL6(void) {
       Adafruit_VL6180X drv(newAddr);
 
       if (!drv.begin()) {
-        Serial.print("Sensor ");
-        Serial.print(i + 1);
-        Serial.println(" Adafruit initialization FAILED");
+        DBG.print("Sensor ");
+        DBG.print(i + 1);
+        DBG.println(" Adafruit initialization FAILED");
         VL6_MarkOffline(s);
         continue;
       }
@@ -464,12 +512,12 @@ void init_VL6(void) {
       s.failCount  = 0;
       s.lastGoodMs = millis();
 
-      Serial.print("Sensor ");
-      Serial.print(i + 1);
-      Serial.println(" ready, continuous ranging started");
+      DBG.print("Sensor ");
+      DBG.print(i + 1);
+      DBG.println(" ready, continuous ranging started");
     }
 
-    Serial.println("VL6 initialization completed.");
+    DBG.println("VL6 initialization completed.");
 }
 
 // ---------------------------------------------------------------------
@@ -539,15 +587,15 @@ void init_INA(void) {
       s.status     = DEV_OK;
       s.failCount  = 0;
       s.lastGoodMs = millis();
-      Serial.print("INA 0x");
-      Serial.print(s.addr, HEX);
-      Serial.println(" ready");
+      DBG.print("INA 0x");
+      DBG.print(s.addr, HEX);
+      DBG.println(" ready");
     } else {
       s.status      = DEV_OFFLINE;
       s.nextRetryMs = millis() + RETRY_INTERVAL_MS;
-      Serial.print("INA 0x");
-      Serial.print(s.addr, HEX);
-      Serial.println(" not found, marked OFFLINE");
+      DBG.print("INA 0x");
+      DBG.print(s.addr, HEX);
+      DBG.println(" not found, marked OFFLINE");
     }
   }
 }
@@ -686,6 +734,28 @@ void updateFingers(void) {
 }
 
 // ---------------------------------------------------------------------
+// ROS PUBLISH
+// ---------------------------------------------------------------------
+void publishFingers(void) {
+  static uint32_t lastPublishMs = 0;
+
+  if (!ros.conectado()) return;
+  uint32_t now = millis();
+  if (now - lastPublishMs < ROS_PUBLISH_INTERVAL_MS) return;
+  lastPublishMs = now;
+
+  for (uint8_t i = 0; i < FINGER_COUNT; i++) {
+    const Finger &f = fingers[i];
+    rosData[i].distance_mm = (f.vl6Status == DEV_OFFLINE) ? NAN : (float)f.distance;
+    rosData[i].current_mA  = (f.inaStatus == DEV_OFFLINE) ? NAN : f.current * 1000.0f;
+    rosData[i].speed       = (float)motors[i].speed;   // live value, not the snapshot
+    rosData[i].set_point   = (float)f.set_point;
+  }
+
+  ros.enviarStructs(rosData);
+}
+
+// ---------------------------------------------------------------------
 // DISPLAY
 // ---------------------------------------------------------------------
 const char* statusName(DevStatus s) {
@@ -698,9 +768,9 @@ const char* statusName(DevStatus s) {
 }
 
 void displayFingers(void) {
-  Serial.printf("\n t = %lu ms\n", millis());
-  Serial.println("FINGER   | DIST mm | SETPT | VL6       | CURR mA | BUS V  | POWER mW | SHUNT mV | INA     | SPEED");
-  Serial.println("---------+---------+-------+-----------+---------+--------+----------+----------+---------+------");
+  DBG.printf("\n t = %lu ms\n", millis());
+  DBG.println("FINGER   | DIST mm | SETPT | VL6       | CURR mA | BUS V  | POWER mW | SHUNT mV | INA     | SPEED");
+  DBG.println("---------+---------+-------+-----------+---------+--------+----------+----------+---------+------");
 
   for (uint8_t i = 0; i < FINGER_COUNT; i++) {
     const Finger &f = fingers[i];
@@ -732,7 +802,7 @@ void displayFingers(void) {
       snprintf(shn, sizeof(shn), "%.2f", f.shuntV * 1000.0f);
     }
 
-    Serial.printf("%-8s | %7s | %5d | %-9s | %7s | %6s | %8s | %8s | %-7s | %5d\n",
+    DBG.printf("%-8s | %7s | %5d | %-9s | %7s | %6s | %8s | %8s | %-7s | %5d\n",
                   FINGER_NAMES[i], dist, (int)f.set_point, vl, cur, bus, pwr, shn,
                   statusName(f.inaStatus), f.speed);
   }
