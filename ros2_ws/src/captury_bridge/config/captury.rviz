@@ -68,6 +68,7 @@ Visualization Manager:
       Name: Articulaciones
       Namespaces:
         bolas: true
+        huesos: true
         numeros: true
       Topic:
         Depth: 5

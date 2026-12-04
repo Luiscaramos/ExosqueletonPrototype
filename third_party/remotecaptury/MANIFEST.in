@@ -1,0 +1,5 @@
+include src/RemoteCaptury.h
+include src/RemoteCaptury.cpp
+include src/RemoteCapturyPython.h
+include src/RemoteCapturyPython.cpp
+recursive-include src/captury *.h
