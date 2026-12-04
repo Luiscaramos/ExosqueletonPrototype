@@ -1,0 +1,139 @@
+[0.813s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', 'build', '--packages-select', 'mano_mediapipe']
+[0.814s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base=None, log_level=None, verb_name='build', build_base='build', install_base='install', merge_install=False, symlink_install=False, test_result_base=None, continue_on_error=False, executor='parallel', parallel_workers=6, event_handlers=None, ignore_user_meta=False, metas=['./colcon.meta'], base_paths=['.'], packages_ignore=None, packages_ignore_regex=None, paths=None, packages_up_to=None, packages_up_to_regex=None, packages_above=None, packages_above_and_dependencies=None, packages_above_depth=None, packages_select_by_dep=None, packages_skip_by_dep=None, packages_skip_up_to=None, packages_select_build_failed=False, packages_skip_build_finished=False, packages_select_test_failures=False, packages_skip_test_passed=False, packages_select=['mano_mediapipe'], packages_skip=None, packages_select_regex=None, packages_skip_regex=None, packages_start=None, packages_end=None, allow_overriding=[], cmake_args=None, cmake_target=None, cmake_target_skip_unavailable=False, cmake_clean_cache=False, cmake_clean_first=False, cmake_force_configure=False, ament_cmake_args=None, catkin_cmake_args=None, catkin_skip_building_tests=False, verb_parser=<colcon_defaults.argument_parser.defaults.DefaultArgumentsDecorator object at 0x7d30e08dea40>, verb_extension=<colcon_core.verb.build.BuildVerb object at 0x7d30e08dca60>, main=<bound method BuildVerb.main of <colcon_core.verb.build.BuildVerb object at 0x7d30e08dca60>>)
+[0.899s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) check parameters
+[0.900s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) check parameters
+[0.900s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) check parameters
+[0.900s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) check parameters
+[0.900s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) discover
+[0.900s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) discover
+[0.901s] INFO:colcon.colcon_core.package_discovery:Crawling recursively for packages in '/home/mcr2/ros2_ws'
+[0.901s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ignore', 'ignore_ament_install']
+[0.901s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore'
+[0.901s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore_ament_install'
+[0.901s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_pkg']
+[0.901s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_pkg'
+[0.901s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_meta']
+[0.901s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_meta'
+[0.901s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ros']
+[0.901s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ros'
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['cmake', 'python']
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'cmake'
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python'
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['python_setup_py']
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python_setup_py'
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extensions ['ignore', 'ignore_ament_install']
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extension 'ignore'
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(build) ignored
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extensions ['ignore', 'ignore_ament_install']
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extension 'ignore'
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(install) ignored
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extensions ['ignore', 'ignore_ament_install']
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extension 'ignore'
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(log) ignored
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ignore', 'ignore_ament_install']
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore'
+[0.907s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore_ament_install'
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_pkg']
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_pkg'
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_meta']
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_meta'
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ros']
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ros'
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['cmake', 'python']
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'cmake'
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python'
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['python_setup_py']
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python_setup_py'
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extensions ['ignore', 'ignore_ament_install']
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extension 'ignore'
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extension 'ignore_ament_install'
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extensions ['colcon_pkg']
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extension 'colcon_pkg'
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extensions ['colcon_meta']
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extension 'colcon_meta'
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extensions ['ros']
+[0.908s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extension 'ros'
+[0.915s] DEBUG:colcon.colcon_core.package_identification:Package 'src/captury_bridge' with type 'ros.ament_python' and name 'captury_bridge'
+[0.915s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extensions ['ignore', 'ignore_ament_install']
+[0.915s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extension 'ignore'
+[0.915s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extension 'ignore_ament_install'
+[0.915s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extensions ['colcon_pkg']
+[0.915s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extension 'colcon_pkg'
+[0.915s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extensions ['colcon_meta']
+[0.915s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extension 'colcon_meta'
+[0.915s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extensions ['ros']
+[0.915s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extension 'ros'
+[0.915s] DEBUG:colcon.colcon_core.package_identification:Package 'src/mano_mediapipe' with type 'ros.ament_python' and name 'mano_mediapipe'
+[0.915s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) using defaults
+[0.915s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) discover
+[0.915s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) using defaults
+[0.915s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) discover
+[0.915s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) using defaults
+[0.967s] INFO:colcon.colcon_core.package_selection:Skipping not selected package 'captury_bridge' in 'src/captury_bridge'
+[0.981s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) check parameters
+[0.981s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) discover
+[1.006s] DEBUG:colcon.colcon_installed_package_information.package_discovery:Found 1 installed packages in /home/mcr2/ros2_ws/install
+[1.012s] DEBUG:colcon.colcon_installed_package_information.package_discovery:Found 18 installed packages in /home/mcr2/ros2_utilities_ws/install
+[1.018s] DEBUG:colcon.colcon_installed_package_information.package_discovery:Found 282 installed packages in /opt/ros/humble
+[1.019s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) using defaults
+[1.094s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'cmake_args' from command line to 'None'
+[1.094s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'cmake_target' from command line to 'None'
+[1.094s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[1.094s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'cmake_clean_cache' from command line to 'False'
+[1.094s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'cmake_clean_first' from command line to 'False'
+[1.094s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'cmake_force_configure' from command line to 'False'
+[1.094s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'ament_cmake_args' from command line to 'None'
+[1.094s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'catkin_cmake_args' from command line to 'None'
+[1.094s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'catkin_skip_building_tests' from command line to 'False'
+[1.094s] DEBUG:colcon.colcon_core.verb:Building package 'mano_mediapipe' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/mcr2/ros2_ws/build/mano_mediapipe', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/mcr2/ros2_ws/install/mano_mediapipe', 'merge_install': False, 'path': '/home/mcr2/ros2_ws/src/mano_mediapipe', 'symlink_install': False, 'test_result_base': None}
+[1.099s] INFO:colcon.colcon_core.executor:Executing jobs using 'parallel' executor
+[1.109s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete
+[1.110s] INFO:colcon.colcon_ros.task.ament_python.build:Building ROS package in '/home/mcr2/ros2_ws/src/mano_mediapipe' with build type 'ament_python'
+[1.111s] Level 1:colcon.colcon_core.shell:create_environment_hook('mano_mediapipe', 'ament_prefix_path')
+[1.129s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_core.shell.bat': Not used on non-Windows systems
+[1.129s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/mcr2/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/hook/ament_prefix_path.ps1'
+[1.131s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/mcr2/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/hook/ament_prefix_path.dsv'
+[1.132s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/mcr2/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/hook/ament_prefix_path.sh'
+[1.141s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[1.141s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[1.327s] INFO:colcon.colcon_core.task.python.build:Building Python package in '/home/mcr2/ros2_ws/src/mano_mediapipe'
+[1.333s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[1.333s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[1.661s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/mcr2/ros2_ws/src/mano_mediapipe': PYTHONPATH=/home/mcr2/ros2_ws/build/mano_mediapipe/prefix_override:/home/mcr2/ros2_ws/install/mano_mediapipe/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 setup.py egg_info --egg-base ../../build/mano_mediapipe build --build-base /home/mcr2/ros2_ws/build/mano_mediapipe/build install --record /home/mcr2/ros2_ws/build/mano_mediapipe/install.log --single-version-externally-managed
+[1.836s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/mcr2/ros2_ws/src/mano_mediapipe' returned '0': PYTHONPATH=/home/mcr2/ros2_ws/build/mano_mediapipe/prefix_override:/home/mcr2/ros2_ws/install/mano_mediapipe/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 setup.py egg_info --egg-base ../../build/mano_mediapipe build --build-base /home/mcr2/ros2_ws/build/mano_mediapipe/build install --record /home/mcr2/ros2_ws/build/mano_mediapipe/install.log --single-version-externally-managed
+[1.854s] Level 1:colcon.colcon_core.environment:checking '/home/mcr2/ros2_ws/install/mano_mediapipe' for CMake module files
+[1.854s] Level 1:colcon.colcon_core.environment:checking '/home/mcr2/ros2_ws/install/mano_mediapipe' for CMake config files
+[1.854s] Level 1:colcon.colcon_core.environment:checking '/home/mcr2/ros2_ws/install/mano_mediapipe/lib'
+[1.854s] Level 1:colcon.colcon_core.environment:checking '/home/mcr2/ros2_ws/install/mano_mediapipe/bin'
+[1.854s] Level 1:colcon.colcon_core.environment:checking '/home/mcr2/ros2_ws/install/mano_mediapipe/lib/pkgconfig/mano_mediapipe.pc'
+[1.855s] Level 1:colcon.colcon_core.environment:checking '/home/mcr2/ros2_ws/install/mano_mediapipe/lib/python3.10/site-packages'
+[1.855s] Level 1:colcon.colcon_core.shell:create_environment_hook('mano_mediapipe', 'pythonpath')
+[1.861s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/mcr2/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/hook/pythonpath.ps1'
+[1.861s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/mcr2/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/hook/pythonpath.dsv'
+[1.861s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/mcr2/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/hook/pythonpath.sh'
+[1.861s] Level 1:colcon.colcon_core.environment:checking '/home/mcr2/ros2_ws/install/mano_mediapipe/bin'
+[1.861s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(mano_mediapipe)
+[1.867s] INFO:colcon.colcon_core.shell:Creating package script '/home/mcr2/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/package.ps1'
+[1.868s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/mcr2/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/package.dsv'
+[1.869s] INFO:colcon.colcon_core.shell:Creating package script '/home/mcr2/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/package.sh'
+[1.871s] INFO:colcon.colcon_core.shell:Creating package script '/home/mcr2/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/package.bash'
+[1.872s] INFO:colcon.colcon_core.shell:Creating package script '/home/mcr2/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/package.zsh'
+[1.873s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/mcr2/ros2_ws/install/mano_mediapipe/share/colcon-core/packages/mano_mediapipe)
+[1.873s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:closing loop
+[1.874s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:loop closed
+[1.874s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete finished with '0'
+[1.874s] DEBUG:colcon.colcon_core.event_reactor:joining thread
+[1.896s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.terminal_notifier': Not used on non-Darwin systems
+[1.896s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.win32': Not used on non-Windows systems
+[1.896s] INFO:colcon.colcon_notification.desktop_notification:Sending desktop notification using 'notify2'
+[1.985s] DEBUG:colcon.colcon_core.event_reactor:joined thread
+[1.993s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/mcr2/ros2_ws/install/local_setup.ps1'
+[1.995s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/mcr2/ros2_ws/install/_local_setup_util_ps1.py'
+[1.996s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/mcr2/ros2_ws/install/setup.ps1'
+[2.005s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/mcr2/ros2_ws/install/local_setup.sh'
+[2.006s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/mcr2/ros2_ws/install/_local_setup_util_sh.py'
+[2.006s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/mcr2/ros2_ws/install/setup.sh'
+[2.017s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/mcr2/ros2_ws/install/local_setup.bash'
+[2.018s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/mcr2/ros2_ws/install/setup.bash'
+[2.026s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/mcr2/ros2_ws/install/local_setup.zsh'
+[2.027s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/mcr2/ros2_ws/install/setup.zsh'

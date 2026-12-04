@@ -1,0 +1,176 @@
+[0.058s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', 'build']
+[0.058s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base=None, log_level=None, verb_name='build', build_base='build', install_base='install', merge_install=False, symlink_install=False, test_result_base=None, continue_on_error=False, executor='parallel', parallel_workers=20, event_handlers=None, ignore_user_meta=False, metas=['./colcon.meta'], base_paths=['.'], packages_ignore=None, packages_ignore_regex=None, paths=None, packages_up_to=None, packages_up_to_regex=None, packages_above=None, packages_above_and_dependencies=None, packages_above_depth=None, packages_select_by_dep=None, packages_skip_by_dep=None, packages_skip_up_to=None, packages_select_build_failed=False, packages_skip_build_finished=False, packages_select_test_failures=False, packages_skip_test_passed=False, packages_select=None, packages_skip=None, packages_select_regex=None, packages_skip_regex=None, packages_start=None, packages_end=None, allow_overriding=[], cmake_args=None, cmake_target=None, cmake_target_skip_unavailable=False, cmake_clean_cache=False, cmake_clean_first=False, cmake_force_configure=False, ament_cmake_args=None, catkin_cmake_args=None, catkin_skip_building_tests=False, verb_parser=<colcon_defaults.argument_parser.defaults.DefaultArgumentsDecorator object at 0x74e29a664700>, verb_extension=<colcon_core.verb.build.BuildVerb object at 0x74e29a75e230>, main=<bound method BuildVerb.main of <colcon_core.verb.build.BuildVerb object at 0x74e29a75e230>>)
+[0.161s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) check parameters
+[0.161s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) check parameters
+[0.161s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) check parameters
+[0.161s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) check parameters
+[0.161s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) discover
+[0.161s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) discover
+[0.161s] INFO:colcon.colcon_core.package_discovery:Crawling recursively for packages in '/home/luiscar/ExosqueletonPrototype/ros2_ws'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ignore', 'ignore_ament_install']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore_ament_install'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_pkg']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_pkg'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_meta']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_meta'
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ros']
+[0.161s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ros'
+[0.169s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['cmake', 'python']
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'cmake'
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python'
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['python_setup_py']
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python_setup_py'
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extensions ['ignore', 'ignore_ament_install']
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extension 'ignore'
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(build) ignored
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extensions ['ignore', 'ignore_ament_install']
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extension 'ignore'
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(install) ignored
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extensions ['ignore', 'ignore_ament_install']
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extension 'ignore'
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(log) ignored
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ignore', 'ignore_ament_install']
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore'
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore_ament_install'
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_pkg']
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_pkg'
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_meta']
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_meta'
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ros']
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ros'
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['cmake', 'python']
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'cmake'
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python'
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['python_setup_py']
+[0.170s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python_setup_py'
+[0.171s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extensions ['ignore', 'ignore_ament_install']
+[0.171s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extension 'ignore'
+[0.171s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extension 'ignore_ament_install'
+[0.171s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extensions ['colcon_pkg']
+[0.171s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extension 'colcon_pkg'
+[0.171s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extensions ['colcon_meta']
+[0.171s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extension 'colcon_meta'
+[0.171s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extensions ['ros']
+[0.171s] Level 1:colcon.colcon_core.package_identification:_identify(src/captury_bridge) by extension 'ros'
+[0.172s] DEBUG:colcon.colcon_core.package_identification:Package 'src/captury_bridge' with type 'ros.ament_python' and name 'captury_bridge'
+[0.172s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extensions ['ignore', 'ignore_ament_install']
+[0.173s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extension 'ignore'
+[0.173s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extension 'ignore_ament_install'
+[0.173s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extensions ['colcon_pkg']
+[0.173s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extension 'colcon_pkg'
+[0.173s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extensions ['colcon_meta']
+[0.173s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extension 'colcon_meta'
+[0.173s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extensions ['ros']
+[0.173s] Level 1:colcon.colcon_core.package_identification:_identify(src/mano_mediapipe) by extension 'ros'
+[0.173s] DEBUG:colcon.colcon_core.package_identification:Package 'src/mano_mediapipe' with type 'ros.ament_python' and name 'mano_mediapipe'
+[0.173s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) using defaults
+[0.173s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) discover
+[0.173s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) using defaults
+[0.173s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) discover
+[0.173s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) using defaults
+[0.186s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) check parameters
+[0.187s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) discover
+[0.193s] DEBUG:colcon.colcon_installed_package_information.package_discovery:Found 344 installed packages in /opt/ros/humble
+[0.194s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) using defaults
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'captury_bridge' build argument 'cmake_args' from command line to 'None'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'captury_bridge' build argument 'cmake_target' from command line to 'None'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'captury_bridge' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'captury_bridge' build argument 'cmake_clean_cache' from command line to 'False'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'captury_bridge' build argument 'cmake_clean_first' from command line to 'False'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'captury_bridge' build argument 'cmake_force_configure' from command line to 'False'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'captury_bridge' build argument 'ament_cmake_args' from command line to 'None'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'captury_bridge' build argument 'catkin_cmake_args' from command line to 'None'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'captury_bridge' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.216s] DEBUG:colcon.colcon_core.verb:Building package 'captury_bridge' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/luiscar/ExosqueletonPrototype/ros2_ws/build/captury_bridge', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge', 'merge_install': False, 'path': '/home/luiscar/ExosqueletonPrototype/ros2_ws/src/captury_bridge', 'symlink_install': False, 'test_result_base': None}
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'cmake_args' from command line to 'None'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'cmake_target' from command line to 'None'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'cmake_clean_cache' from command line to 'False'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'cmake_clean_first' from command line to 'False'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'cmake_force_configure' from command line to 'False'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'ament_cmake_args' from command line to 'None'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'catkin_cmake_args' from command line to 'None'
+[0.216s] Level 5:colcon.colcon_core.verb:set package 'mano_mediapipe' build argument 'catkin_skip_building_tests' from command line to 'False'
+[0.216s] DEBUG:colcon.colcon_core.verb:Building package 'mano_mediapipe' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/luiscar/ExosqueletonPrototype/ros2_ws/build/mano_mediapipe', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': None, 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe', 'merge_install': False, 'path': '/home/luiscar/ExosqueletonPrototype/ros2_ws/src/mano_mediapipe', 'symlink_install': False, 'test_result_base': None}
+[0.217s] INFO:colcon.colcon_core.executor:Executing jobs using 'parallel' executor
+[0.217s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete
+[0.217s] INFO:colcon.colcon_ros.task.ament_python.build:Building ROS package in '/home/luiscar/ExosqueletonPrototype/ros2_ws/src/captury_bridge' with build type 'ament_python'
+[0.217s] Level 1:colcon.colcon_core.shell:create_environment_hook('captury_bridge', 'ament_prefix_path')
+[0.219s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_core.shell.bat': Not used on non-Windows systems
+[0.219s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/share/captury_bridge/hook/ament_prefix_path.ps1'
+[0.219s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/share/captury_bridge/hook/ament_prefix_path.dsv'
+[0.219s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/share/captury_bridge/hook/ament_prefix_path.sh'
+[0.220s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.220s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.222s] INFO:colcon.colcon_ros.task.ament_python.build:Building ROS package in '/home/luiscar/ExosqueletonPrototype/ros2_ws/src/mano_mediapipe' with build type 'ament_python'
+[0.222s] Level 1:colcon.colcon_core.shell:create_environment_hook('mano_mediapipe', 'ament_prefix_path')
+[0.222s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/hook/ament_prefix_path.ps1'
+[0.222s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/hook/ament_prefix_path.dsv'
+[0.222s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/hook/ament_prefix_path.sh'
+[0.223s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.223s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.374s] INFO:colcon.colcon_core.task.python.build:Building Python package in '/home/luiscar/ExosqueletonPrototype/ros2_ws/src/captury_bridge'
+[0.374s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.374s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.524s] INFO:colcon.colcon_core.task.python.build:Building Python package in '/home/luiscar/ExosqueletonPrototype/ros2_ws/src/mano_mediapipe'
+[0.524s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.524s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.788s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/luiscar/ExosqueletonPrototype/ros2_ws/src/mano_mediapipe': PYTHONPATH=/home/luiscar/ExosqueletonPrototype/ros2_ws/build/mano_mediapipe/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/mano_mediapipe build --build-base /home/luiscar/ExosqueletonPrototype/ros2_ws/build/mano_mediapipe/build install --record /home/luiscar/ExosqueletonPrototype/ros2_ws/build/mano_mediapipe/install.log --single-version-externally-managed install_data
+[0.791s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/luiscar/ExosqueletonPrototype/ros2_ws/src/captury_bridge': PYTHONPATH=/home/luiscar/ExosqueletonPrototype/ros2_ws/build/captury_bridge/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/captury_bridge build --build-base /home/luiscar/ExosqueletonPrototype/ros2_ws/build/captury_bridge/build install --record /home/luiscar/ExosqueletonPrototype/ros2_ws/build/captury_bridge/install.log --single-version-externally-managed install_data
+[0.995s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/luiscar/ExosqueletonPrototype/ros2_ws/src/mano_mediapipe' returned '0': PYTHONPATH=/home/luiscar/ExosqueletonPrototype/ros2_ws/build/mano_mediapipe/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/mano_mediapipe build --build-base /home/luiscar/ExosqueletonPrototype/ros2_ws/build/mano_mediapipe/build install --record /home/luiscar/ExosqueletonPrototype/ros2_ws/build/mano_mediapipe/install.log --single-version-externally-managed install_data
+[0.997s] Level 1:colcon.colcon_core.environment:checking '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe' for CMake module files
+[0.997s] Level 1:colcon.colcon_core.environment:checking '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe' for CMake config files
+[0.997s] Level 1:colcon.colcon_core.environment:checking '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/lib'
+[0.998s] Level 1:colcon.colcon_core.environment:checking '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/bin'
+[0.998s] Level 1:colcon.colcon_core.environment:checking '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/lib/pkgconfig/mano_mediapipe.pc'
+[0.998s] Level 1:colcon.colcon_core.environment:checking '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/lib/python3.10/site-packages'
+[0.998s] Level 1:colcon.colcon_core.shell:create_environment_hook('mano_mediapipe', 'pythonpath')
+[0.998s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/hook/pythonpath.ps1'
+[0.998s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/hook/pythonpath.dsv'
+[0.999s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/hook/pythonpath.sh'
+[0.999s] Level 1:colcon.colcon_core.environment:checking '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/bin'
+[0.999s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(mano_mediapipe)
+[0.999s] INFO:colcon.colcon_core.shell:Creating package script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/package.ps1'
+[1.000s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/package.dsv'
+[1.000s] INFO:colcon.colcon_core.shell:Creating package script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/package.sh'
+[1.001s] INFO:colcon.colcon_core.shell:Creating package script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/package.bash'
+[1.001s] INFO:colcon.colcon_core.shell:Creating package script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/package.zsh'
+[1.001s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/luiscar/ExosqueletonPrototype/ros2_ws/install/mano_mediapipe/share/colcon-core/packages/mano_mediapipe)
+[1.002s] Level 1:colcon.colcon_core.environment:checking '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge' for CMake module files
+[1.003s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/luiscar/ExosqueletonPrototype/ros2_ws/src/captury_bridge' returned '0': PYTHONPATH=/home/luiscar/ExosqueletonPrototype/ros2_ws/build/captury_bridge/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/captury_bridge build --build-base /home/luiscar/ExosqueletonPrototype/ros2_ws/build/captury_bridge/build install --record /home/luiscar/ExosqueletonPrototype/ros2_ws/build/captury_bridge/install.log --single-version-externally-managed install_data
+[1.003s] Level 1:colcon.colcon_core.environment:checking '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge' for CMake config files
+[1.004s] Level 1:colcon.colcon_core.environment:checking '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/lib'
+[1.004s] Level 1:colcon.colcon_core.environment:checking '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/bin'
+[1.004s] Level 1:colcon.colcon_core.environment:checking '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/lib/pkgconfig/captury_bridge.pc'
+[1.004s] Level 1:colcon.colcon_core.environment:checking '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/lib/python3.10/site-packages'
+[1.004s] Level 1:colcon.colcon_core.shell:create_environment_hook('captury_bridge', 'pythonpath')
+[1.004s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/share/captury_bridge/hook/pythonpath.ps1'
+[1.005s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/share/captury_bridge/hook/pythonpath.dsv'
+[1.005s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/share/captury_bridge/hook/pythonpath.sh'
+[1.006s] Level 1:colcon.colcon_core.environment:checking '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/bin'
+[1.006s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(captury_bridge)
+[1.006s] INFO:colcon.colcon_core.shell:Creating package script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/share/captury_bridge/package.ps1'
+[1.007s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/share/captury_bridge/package.dsv'
+[1.008s] INFO:colcon.colcon_core.shell:Creating package script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/share/captury_bridge/package.sh'
+[1.008s] INFO:colcon.colcon_core.shell:Creating package script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/share/captury_bridge/package.bash'
+[1.009s] INFO:colcon.colcon_core.shell:Creating package script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/share/captury_bridge/package.zsh'
+[1.009s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/luiscar/ExosqueletonPrototype/ros2_ws/install/captury_bridge/share/colcon-core/packages/captury_bridge)
+[1.009s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:closing loop
+[1.010s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:loop closed
+[1.010s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete finished with '0'
+[1.010s] DEBUG:colcon.colcon_core.event_reactor:joining thread
+[1.014s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.terminal_notifier': Not used on non-Darwin systems
+[1.014s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.win32': Not used on non-Windows systems
+[1.014s] INFO:colcon.colcon_notification.desktop_notification:Sending desktop notification using 'notify2'
+[1.022s] DEBUG:colcon.colcon_core.event_reactor:joined thread
+[1.022s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/local_setup.ps1'
+[1.023s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/_local_setup_util_ps1.py'
+[1.024s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/setup.ps1'
+[1.025s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/local_setup.sh'
+[1.025s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/_local_setup_util_sh.py'
+[1.026s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/setup.sh'
+[1.026s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/local_setup.bash'
+[1.027s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/setup.bash'
+[1.027s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/local_setup.zsh'
+[1.028s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/luiscar/ExosqueletonPrototype/ros2_ws/install/setup.zsh'

@@ -1,0 +1,43 @@
+running egg_info
+creating ../../build/mano_mediapipe/mano_mediapipe.egg-info
+writing ../../build/mano_mediapipe/mano_mediapipe.egg-info/PKG-INFO
+writing dependency_links to ../../build/mano_mediapipe/mano_mediapipe.egg-info/dependency_links.txt
+writing entry points to ../../build/mano_mediapipe/mano_mediapipe.egg-info/entry_points.txt
+writing requirements to ../../build/mano_mediapipe/mano_mediapipe.egg-info/requires.txt
+writing top-level names to ../../build/mano_mediapipe/mano_mediapipe.egg-info/top_level.txt
+writing manifest file '../../build/mano_mediapipe/mano_mediapipe.egg-info/SOURCES.txt'
+reading manifest file '../../build/mano_mediapipe/mano_mediapipe.egg-info/SOURCES.txt'
+writing manifest file '../../build/mano_mediapipe/mano_mediapipe.egg-info/SOURCES.txt'
+running build
+running build_py
+creating /home/mcr2/ros2_ws/build/mano_mediapipe/build
+creating /home/mcr2/ros2_ws/build/mano_mediapipe/build/lib
+creating /home/mcr2/ros2_ws/build/mano_mediapipe/build/lib/mano_mediapipe
+copying mano_mediapipe/porcentaje_a_angulos.py -> /home/mcr2/ros2_ws/build/mano_mediapipe/build/lib/mano_mediapipe
+copying mano_mediapipe/mediapipe_node.py -> /home/mcr2/ros2_ws/build/mano_mediapipe/build/lib/mano_mediapipe
+copying mano_mediapipe/__init__.py -> /home/mcr2/ros2_ws/build/mano_mediapipe/build/lib/mano_mediapipe
+running install
+/usr/lib/python3/dist-packages/setuptools/command/install.py:34: SetuptoolsDeprecationWarning: setup.py install is deprecated. Use build and pip and other standards-based tools.
+  warnings.warn(
+running install_lib
+creating /home/mcr2/ros2_ws/install/mano_mediapipe/lib/python3.10/site-packages/mano_mediapipe
+copying /home/mcr2/ros2_ws/build/mano_mediapipe/build/lib/mano_mediapipe/porcentaje_a_angulos.py -> /home/mcr2/ros2_ws/install/mano_mediapipe/lib/python3.10/site-packages/mano_mediapipe
+copying /home/mcr2/ros2_ws/build/mano_mediapipe/build/lib/mano_mediapipe/mediapipe_node.py -> /home/mcr2/ros2_ws/install/mano_mediapipe/lib/python3.10/site-packages/mano_mediapipe
+copying /home/mcr2/ros2_ws/build/mano_mediapipe/build/lib/mano_mediapipe/__init__.py -> /home/mcr2/ros2_ws/install/mano_mediapipe/lib/python3.10/site-packages/mano_mediapipe
+byte-compiling /home/mcr2/ros2_ws/install/mano_mediapipe/lib/python3.10/site-packages/mano_mediapipe/porcentaje_a_angulos.py to porcentaje_a_angulos.cpython-310.pyc
+byte-compiling /home/mcr2/ros2_ws/install/mano_mediapipe/lib/python3.10/site-packages/mano_mediapipe/mediapipe_node.py to mediapipe_node.cpython-310.pyc
+byte-compiling /home/mcr2/ros2_ws/install/mano_mediapipe/lib/python3.10/site-packages/mano_mediapipe/__init__.py to __init__.cpython-310.pyc
+running install_data
+creating /home/mcr2/ros2_ws/install/mano_mediapipe/share/ament_index
+creating /home/mcr2/ros2_ws/install/mano_mediapipe/share/ament_index/resource_index
+creating /home/mcr2/ros2_ws/install/mano_mediapipe/share/ament_index/resource_index/packages
+copying resource/mano_mediapipe -> /home/mcr2/ros2_ws/install/mano_mediapipe/share/ament_index/resource_index/packages
+copying package.xml -> /home/mcr2/ros2_ws/install/mano_mediapipe/share/mano_mediapipe
+creating /home/mcr2/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/launch
+copying launch/mano.launch.py -> /home/mcr2/ros2_ws/install/mano_mediapipe/share/mano_mediapipe/launch
+running install_egg_info
+Copying ../../build/mano_mediapipe/mano_mediapipe.egg-info to /home/mcr2/ros2_ws/install/mano_mediapipe/lib/python3.10/site-packages/mano_mediapipe-0.0.0-py3.10.egg-info
+running install_scripts
+Installing mediapipe_node script to /home/mcr2/ros2_ws/install/mano_mediapipe/lib/mano_mediapipe
+Installing porcentaje_a_angulos script to /home/mcr2/ros2_ws/install/mano_mediapipe/lib/mano_mediapipe
+writing list of installed files to '/home/mcr2/ros2_ws/build/mano_mediapipe/install.log'

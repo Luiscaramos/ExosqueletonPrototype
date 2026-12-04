@@ -1,0 +1,43 @@
+[0.696s] Invoking command in '/home/mcr2/ros2_ws/src/captury_bridge': PYTHONPATH=/home/mcr2/ros2_ws/build/captury_bridge/prefix_override:/home/mcr2/ros2_ws/install/captury_bridge/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 setup.py egg_info --egg-base ../../build/captury_bridge build --build-base /home/mcr2/ros2_ws/build/captury_bridge/build install --record /home/mcr2/ros2_ws/build/captury_bridge/install.log --single-version-externally-managed
+[0.822s] running egg_info
+[0.822s] creating ../../build/captury_bridge/captury_bridge.egg-info
+[0.822s] writing ../../build/captury_bridge/captury_bridge.egg-info/PKG-INFO
+[0.824s] writing dependency_links to ../../build/captury_bridge/captury_bridge.egg-info/dependency_links.txt
+[0.824s] writing entry points to ../../build/captury_bridge/captury_bridge.egg-info/entry_points.txt
+[0.824s] writing requirements to ../../build/captury_bridge/captury_bridge.egg-info/requires.txt
+[0.824s] writing top-level names to ../../build/captury_bridge/captury_bridge.egg-info/top_level.txt
+[0.824s] writing manifest file '../../build/captury_bridge/captury_bridge.egg-info/SOURCES.txt'
+[0.825s] reading manifest file '../../build/captury_bridge/captury_bridge.egg-info/SOURCES.txt'
+[0.826s] writing manifest file '../../build/captury_bridge/captury_bridge.egg-info/SOURCES.txt'
+[0.826s] running build
+[0.826s] running build_py
+[0.826s] creating /home/mcr2/ros2_ws/build/captury_bridge/build
+[0.826s] creating /home/mcr2/ros2_ws/build/captury_bridge/build/lib
+[0.826s] creating /home/mcr2/ros2_ws/build/captury_bridge/build/lib/captury_bridge
+[0.826s] copying captury_bridge/bridge_node.py -> /home/mcr2/ros2_ws/build/captury_bridge/build/lib/captury_bridge
+[0.827s] copying captury_bridge/__init__.py -> /home/mcr2/ros2_ws/build/captury_bridge/build/lib/captury_bridge
+[0.827s] running install
+[0.840s] /usr/lib/python3/dist-packages/setuptools/command/install.py:34: SetuptoolsDeprecationWarning: setup.py install is deprecated. Use build and pip and other standards-based tools.
+[0.840s]   warnings.warn(
+[0.840s] running install_lib
+[0.840s] creating /home/mcr2/ros2_ws/install/captury_bridge/lib/python3.10/site-packages/captury_bridge
+[0.840s] copying /home/mcr2/ros2_ws/build/captury_bridge/build/lib/captury_bridge/bridge_node.py -> /home/mcr2/ros2_ws/install/captury_bridge/lib/python3.10/site-packages/captury_bridge
+[0.840s] copying /home/mcr2/ros2_ws/build/captury_bridge/build/lib/captury_bridge/__init__.py -> /home/mcr2/ros2_ws/install/captury_bridge/lib/python3.10/site-packages/captury_bridge
+[0.841s] byte-compiling /home/mcr2/ros2_ws/install/captury_bridge/lib/python3.10/site-packages/captury_bridge/bridge_node.py to bridge_node.cpython-310.pyc
+[0.844s] byte-compiling /home/mcr2/ros2_ws/install/captury_bridge/lib/python3.10/site-packages/captury_bridge/__init__.py to __init__.cpython-310.pyc
+[0.845s] running install_data
+[0.845s] creating /home/mcr2/ros2_ws/install/captury_bridge/share/ament_index
+[0.845s] creating /home/mcr2/ros2_ws/install/captury_bridge/share/ament_index/resource_index
+[0.845s] creating /home/mcr2/ros2_ws/install/captury_bridge/share/ament_index/resource_index/packages
+[0.845s] copying resource/captury_bridge -> /home/mcr2/ros2_ws/install/captury_bridge/share/ament_index/resource_index/packages
+[0.846s] copying package.xml -> /home/mcr2/ros2_ws/install/captury_bridge/share/captury_bridge
+[0.847s] creating /home/mcr2/ros2_ws/install/captury_bridge/share/captury_bridge/launch
+[0.847s] copying launch/captury.launch.py -> /home/mcr2/ros2_ws/install/captury_bridge/share/captury_bridge/launch
+[0.847s] creating /home/mcr2/ros2_ws/install/captury_bridge/share/captury_bridge/config
+[0.847s] copying config/captury.rviz -> /home/mcr2/ros2_ws/install/captury_bridge/share/captury_bridge/config
+[0.847s] running install_egg_info
+[0.849s] Copying ../../build/captury_bridge/captury_bridge.egg-info to /home/mcr2/ros2_ws/install/captury_bridge/lib/python3.10/site-packages/captury_bridge-0.0.0-py3.10.egg-info
+[0.853s] running install_scripts
+[0.865s] Installing bridge_node script to /home/mcr2/ros2_ws/install/captury_bridge/lib/captury_bridge
+[0.865s] writing list of installed files to '/home/mcr2/ros2_ws/build/captury_bridge/install.log'
+[0.882s] Invoked command in '/home/mcr2/ros2_ws/src/captury_bridge' returned '0': PYTHONPATH=/home/mcr2/ros2_ws/build/captury_bridge/prefix_override:/home/mcr2/ros2_ws/install/captury_bridge/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 setup.py egg_info --egg-base ../../build/captury_bridge build --build-base /home/mcr2/ros2_ws/build/captury_bridge/build install --record /home/mcr2/ros2_ws/build/captury_bridge/install.log --single-version-externally-managed

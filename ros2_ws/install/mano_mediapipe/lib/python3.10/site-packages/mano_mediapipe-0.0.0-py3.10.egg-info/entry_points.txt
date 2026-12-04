@@ -1,0 +1,4 @@
+[console_scripts]
+mediapipe_node = mano_mediapipe.mediapipe_node:main
+porcentaje_a_angulos = mano_mediapipe.porcentaje_a_angulos:main
+

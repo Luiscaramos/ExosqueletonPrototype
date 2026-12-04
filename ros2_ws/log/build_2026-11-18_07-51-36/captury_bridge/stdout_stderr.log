@@ -1,0 +1,41 @@
+running egg_info
+creating ../../build/captury_bridge/captury_bridge.egg-info
+writing ../../build/captury_bridge/captury_bridge.egg-info/PKG-INFO
+writing dependency_links to ../../build/captury_bridge/captury_bridge.egg-info/dependency_links.txt
+writing entry points to ../../build/captury_bridge/captury_bridge.egg-info/entry_points.txt
+writing requirements to ../../build/captury_bridge/captury_bridge.egg-info/requires.txt
+writing top-level names to ../../build/captury_bridge/captury_bridge.egg-info/top_level.txt
+writing manifest file '../../build/captury_bridge/captury_bridge.egg-info/SOURCES.txt'
+reading manifest file '../../build/captury_bridge/captury_bridge.egg-info/SOURCES.txt'
+writing manifest file '../../build/captury_bridge/captury_bridge.egg-info/SOURCES.txt'
+running build
+running build_py
+creating /home/mcr2/ros2_ws/build/captury_bridge/build
+creating /home/mcr2/ros2_ws/build/captury_bridge/build/lib
+creating /home/mcr2/ros2_ws/build/captury_bridge/build/lib/captury_bridge
+copying captury_bridge/bridge_node.py -> /home/mcr2/ros2_ws/build/captury_bridge/build/lib/captury_bridge
+copying captury_bridge/__init__.py -> /home/mcr2/ros2_ws/build/captury_bridge/build/lib/captury_bridge
+running install
+/usr/lib/python3/dist-packages/setuptools/command/install.py:34: SetuptoolsDeprecationWarning: setup.py install is deprecated. Use build and pip and other standards-based tools.
+  warnings.warn(
+running install_lib
+creating /home/mcr2/ros2_ws/install/captury_bridge/lib/python3.10/site-packages/captury_bridge
+copying /home/mcr2/ros2_ws/build/captury_bridge/build/lib/captury_bridge/bridge_node.py -> /home/mcr2/ros2_ws/install/captury_bridge/lib/python3.10/site-packages/captury_bridge
+copying /home/mcr2/ros2_ws/build/captury_bridge/build/lib/captury_bridge/__init__.py -> /home/mcr2/ros2_ws/install/captury_bridge/lib/python3.10/site-packages/captury_bridge
+byte-compiling /home/mcr2/ros2_ws/install/captury_bridge/lib/python3.10/site-packages/captury_bridge/bridge_node.py to bridge_node.cpython-310.pyc
+byte-compiling /home/mcr2/ros2_ws/install/captury_bridge/lib/python3.10/site-packages/captury_bridge/__init__.py to __init__.cpython-310.pyc
+running install_data
+creating /home/mcr2/ros2_ws/install/captury_bridge/share/ament_index
+creating /home/mcr2/ros2_ws/install/captury_bridge/share/ament_index/resource_index
+creating /home/mcr2/ros2_ws/install/captury_bridge/share/ament_index/resource_index/packages
+copying resource/captury_bridge -> /home/mcr2/ros2_ws/install/captury_bridge/share/ament_index/resource_index/packages
+copying package.xml -> /home/mcr2/ros2_ws/install/captury_bridge/share/captury_bridge
+creating /home/mcr2/ros2_ws/install/captury_bridge/share/captury_bridge/launch
+copying launch/captury.launch.py -> /home/mcr2/ros2_ws/install/captury_bridge/share/captury_bridge/launch
+creating /home/mcr2/ros2_ws/install/captury_bridge/share/captury_bridge/config
+copying config/captury.rviz -> /home/mcr2/ros2_ws/install/captury_bridge/share/captury_bridge/config
+running install_egg_info
+Copying ../../build/captury_bridge/captury_bridge.egg-info to /home/mcr2/ros2_ws/install/captury_bridge/lib/python3.10/site-packages/captury_bridge-0.0.0-py3.10.egg-info
+running install_scripts
+Installing bridge_node script to /home/mcr2/ros2_ws/install/captury_bridge/lib/captury_bridge
+writing list of installed files to '/home/mcr2/ros2_ws/build/captury_bridge/install.log'

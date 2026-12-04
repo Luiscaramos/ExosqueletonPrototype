@@ -1,0 +1,6 @@
+source;share/mano_mediapipe/hook/pythonpath.ps1
+source;share/mano_mediapipe/hook/pythonpath.dsv
+source;share/mano_mediapipe/hook/pythonpath.sh
+source;share/mano_mediapipe/hook/ament_prefix_path.ps1
+source;share/mano_mediapipe/hook/ament_prefix_path.dsv
+source;share/mano_mediapipe/hook/ament_prefix_path.sh
