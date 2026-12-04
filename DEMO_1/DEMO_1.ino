@@ -1,0 +1,739 @@
+// ---------------------------------------------------------------------
+// LIBRARIES
+// ---------------------------------------------------------------------
+#include <Wire.h>
+#include <Adafruit_VL6180X.h>
+
+//#include RosHand.h
+//#include secrets.h
+
+String rxBuffer = "";
+int valor = 0;
+bool nuevoValor = false;
+
+// ---------------------------------------------------------------------
+// PINS
+// ---------------------------------------------------------------------
+
+// Motors to drive
+#define IN1_M1 25
+#define IN2_M1 26
+#define IN1_M2 32
+#define IN2_M2 33
+#define IN1_M3 17   
+#define IN2_M3 16   
+#define IN1_M4 19   
+#define IN2_M4 18   
+
+// Sleep motors
+#define SLEEP_1_2 13   
+#define SLEEP_3_4 4    
+
+// SHDN distance sensors
+#define SHDN_1 27
+#define SHDN_2 14
+#define SHDN_3 23
+#define SHDN_4 2
+
+// ---------------------------------------------------------------------
+// SHARED STATUS
+// ---------------------------------------------------------------------
+enum DevStatus : uint8_t { DEV_OK, DEV_STALE, DEV_OFFLINE };
+
+// ---------------------------------------------------------------------
+// VL6180X
+// ---------------------------------------------------------------------
+#define VL6_DEFAULT_ADDR   0x29
+#define VL6_REG_ID         0x0000
+#define VL6_REG_I2C_ADDR   0x0212
+#define VL6_MODEL_ID       0xB4
+#define VL6_REG_INT_CLEAR     0x0015
+#define VL6_REG_RANGE_STATUS  0x004D
+#define VL6_REG_INT_STATUS    0x004F
+#define VL6_REG_RANGE_VAL     0x0062
+
+const uint8_t VL6_MAX_FAILS = 5;
+
+const uint8_t VL6_BASE_ADDR   = 0x30;
+const uint8_t VL6_ERR_NO_DATA = 5;      // returned when the sensor sends no byte
+
+struct VL6Sensor {
+  uint8_t   shdnPin;
+  uint8_t   addr        = 0;
+  uint8_t   rangeMm     = 0;
+  uint8_t   rangeStatus = 0;
+  DevStatus status      = DEV_OFFLINE;
+  uint8_t   failCount   = 0;
+  uint32_t  lastGoodMs  = 0;
+  uint32_t  nextRetryMs = 0;
+
+  VL6Sensor(uint8_t pin = 0) : shdnPin(pin) {}
+};
+
+VL6Sensor vl6[] = { SHDN_1, // INDICE
+                    SHDN_2, // MEDIO
+                    SHDN_3, // ANULAR
+                    SHDN_4  // MENIQUE
+                    };
+const uint8_t VN = sizeof(vl6) / sizeof(vl6[0]);
+
+// ---------------------------------------------------------------------
+// INA219
+// ---------------------------------------------------------------------
+#define REG_CONFIG    0x00
+#define REG_SHUNTVOLT 0x01
+#define REG_BUSVOLT   0x02
+#define REG_POWER     0x03
+#define REG_CURRENT   0x04
+#define REG_CALIB     0x05
+
+const float    R_SHUNT     = 0.1;
+const float    CURRENT_LSB = 0.00001;                                          // 100 uA
+const uint16_t CAL         = (uint16_t)(0.04096 / (CURRENT_LSB * R_SHUNT));   // 4096
+const float    POWER_LSB   = 20.0 * CURRENT_LSB;
+
+const uint8_t  MAX_FAILS         = 5;
+const uint32_t RETRY_INTERVAL_MS = 1000;
+
+struct InaSensor {
+  uint8_t   addr;
+  float     shuntV = 0, busV = 0, power = 0, current = 0;
+  DevStatus status      = DEV_OFFLINE;
+  uint8_t   failCount   = 0;
+  uint32_t  lastGoodMs  = 0;
+  uint32_t  nextRetryMs = 0;
+
+  InaSensor(uint8_t a = 0) : addr(a) {}
+};
+
+InaSensor ina_sensor[] = { 0x40,   // INDICE
+                           0x41,   // MEDIO
+                           0x44,   // ANULAR
+                           0x45 }; // MENIQUE
+const uint8_t N = sizeof(ina_sensor) / sizeof(ina_sensor[0]);
+
+// ---------------------------------------------------------------------
+// MOTOR PINS
+// ---------------------------------------------------------------------
+
+const uint8_t MOTOR_PINS[] = { IN1_M1, IN2_M1, IN1_M2, IN2_M2,
+                               IN1_M3, IN2_M3, IN1_M4, IN2_M4 };
+
+struct MTR {
+  uint8_t in1;
+  uint8_t in2;
+  bool    invert;   // true = flip direction (mirrored motors)
+  int16_t speed;    // -255..255, positive = "forward"
+  bool    sleep;    // true = driver awake
+};
+
+
+MTR motors[] = {
+  //  in1     in2     invert speed sleep
+  {IN1_M1, IN2_M1, false, 0, false},
+  {IN1_M2, IN2_M2, false, 0, false},
+  {IN1_M3, IN2_M3, true,  0, false},
+  {IN1_M4, IN2_M4, true,  0, false},
+};
+
+const uint8_t MN = sizeof(motors) / sizeof(motors[0]);
+int8_t count_calib = 0;
+float motor1_calib[100];
+
+// ---------------------------------------------------------------------
+// Finger asigment and struct
+// ---------------------------------------------------------------------
+enum FingerId : uint8_t { INDICE, MEDIO, ANULAR, MENIQUE, FINGER_COUNT };
+
+static_assert(FINGER_COUNT == N,  "INA count must match finger count");
+static_assert(FINGER_COUNT == VN, "VL6 count must match finger count");
+static_assert(FINGER_COUNT == MN, "motor count must match finger count");
+
+struct Finger {
+  // INA219
+  float     shuntV  = 0;
+  float     busV    = 0;
+  float     power   = 0;
+  float     current = 0;
+  DevStatus inaStatus = DEV_OFFLINE;
+
+  // VL6180X
+  uint8_t   distance    = 0;           // mm, matches rangeMm
+  uint8_t   rangeStatus = 0;
+  uint8_t   set_point   = 0;
+  DevStatus vl6Status   = DEV_OFFLINE;
+
+  // Motor
+  int16_t   speed = 0;                 // signed: sign = direction
+  bool      sleep = false;
+};
+
+Finger fingers[FINGER_COUNT];
+// ---------------------------------------------------------------------
+// Display variables
+// ---------------------------------------------------------------------
+
+const char* FINGER_NAMES[FINGER_COUNT] = { "INDICE", "MEDIO", "ANULAR", "MENIQUE" };
+
+const uint32_t DISPLAY_INTERVAL_MS = 2000;
+
+const char* statusName(DevStatus s);
+void        displayFingers(void);
+
+// ---------------------------------------------------------------------
+// FUNCTION PROTOTYPES
+// ---------------------------------------------------------------------
+void leerSerial();
+
+void    init_VL6(void);
+uint8_t VL6_Read(uint8_t addr, uint16_t reg, uint8_t &data);
+uint8_t VL6_Write(uint8_t addr, uint16_t reg, uint8_t data);
+void    updateVL6(VL6Sensor &s);
+
+void    init_INA(void);
+bool    readINA(uint8_t addr, uint8_t reg, uint16_t &value);
+bool    writeINA(uint8_t addr, uint8_t reg, uint16_t value);
+void    updateINA(InaSensor &s);
+
+void    init_motors(void);
+void    motorSet(MTR &m, int16_t speed);
+
+void updateFingers(void);
+void displayFingers(void);
+
+
+
+
+
+
+
+
+
+
+
+// ---------------------------------------------------------------------
+// SETUP / LOOP
+// ---------------------------------------------------------------------
+void setup() {
+  delay(5000);
+  Serial.begin(115200);
+  Wire.begin(21, 22);
+
+  // Init sensors
+  init_VL6();
+  init_INA();
+
+  // Init motor
+  init_motors();
+}
+
+
+
+
+
+
+
+void loop() {
+  static uint32_t lastDisplayMs = 0;
+
+  // 1. Refresh sensors
+  for (uint8_t i = 0; i < VN; i++) updateVL6(vl6[i]);
+  for (uint8_t i = 0; i < N;  i++) updateINA(ina_sensor[i]);
+
+  // 2. Copy into the finger snapshot
+  updateFingers();
+
+  // movement
+  
+
+  // 2. Control de cada dedo
+  bool todosEnPosicion = true;
+
+  for (uint8_t i = 0; i < N; i++) {
+    if (fingers[i].vl6Status == DEV_OFFLINE){continue;}
+    float error = fingers[i].distance - fingers[i].set_point;
+
+    if (error > 4) {
+      motorSet(motors[i], 255);
+      todosEnPosicion = false;
+    }
+    else if (error < -4) {
+      motorSet(motors[i], -255);
+      todosEnPosicion = false;
+    }
+    else {
+      motorSet(motors[i], 0);
+    }
+  }
+
+  // 3. Aceptar nuevo set_point solo cuando todos llegaron
+  if (todosEnPosicion) {
+    leerSerial();
+
+    for (uint8_t i = 0; i < N; i++) {    
+      fingers[i].set_point = valor;
+    }
+
+  }
+
+  // 4. Mostrar cada 5 s
+  uint32_t now = millis();
+  if (now - lastDisplayMs >= DISPLAY_INTERVAL_MS) {
+    lastDisplayMs = now;
+    if (count_calib < 100){
+      motor1_calib[count_calib] = fingers[MEDIO].current;
+      count_calib++;
+    }
+    else{
+      for (uint8_t i = 0; i < 100; i++) {
+        Serial.print(motor1_calib[i]);  
+      }
+      Serial.println("");
+      count_calib = 0;
+    }
+    
+
+
+    //displayFingers();
+    //Serial.println(nuevoValor); 
+    //Serial.println(todosEnPosicion);
+  }
+
+
+  //motorSet(motors[ANULAR], 255);
+
+  delay(10);   // don't hammer the I2C bus
+}
+
+
+
+
+
+
+
+// ---------------------------------------------------------------------
+// Serial y comunicacion
+// ---------------------------------------------------------------------
+
+void leerSerial() {
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\n') {
+      if (rxBuffer.length() > 0) {
+        valor = rxBuffer.toInt();
+        nuevoValor = true;
+      }
+      rxBuffer = "";
+    }
+    else if (c != '\r') {
+      rxBuffer += c;
+    }
+  }
+}
+
+
+// ---------------------------------------------------------------------
+// VL6180X
+// ---------------------------------------------------------------------
+
+// ---------------------------------------------------------------------
+// VL6180X I2C READ
+// ---------------------------------------------------------------------
+uint8_t VL6_Read(uint8_t addr, uint16_t reg, uint8_t &data) {
+
+  Wire.beginTransmission(addr);
+  Wire.write((uint8_t)(reg >> 8));
+  Wire.write((uint8_t)(reg & 0xFF));
+
+  uint8_t error = Wire.endTransmission(false);   // repeated start
+  if (error != 0)
+    return error;
+
+  if (Wire.requestFrom(addr, (uint8_t)1) != 1)
+    return VL6_ERR_NO_DATA;
+
+  data = Wire.read();
+  return 0;
+}
+
+// ---------------------------------------------------------------------
+// VL6180X I2C WRITE
+// ---------------------------------------------------------------------
+uint8_t VL6_Write(uint8_t addr, uint16_t reg, uint8_t data) {
+
+  Wire.beginTransmission(addr);
+  Wire.write((uint8_t)(reg >> 8));
+  Wire.write((uint8_t)(reg & 0xFF));
+  Wire.write(data);
+
+  return Wire.endTransmission();
+}
+
+
+// ---------------------------------------------------------------------
+// VL6180X FLAG of use
+// ---------------------------------------------------------------------
+// Leaves a failed sensor silent and flagged, so it can't collide at 0x29
+static void VL6_MarkOffline(VL6Sensor &s) {
+  digitalWrite(s.shdnPin, LOW);
+  s.addr        = 0;
+  s.status      = DEV_OFFLINE;
+  s.nextRetryMs = millis() + 1000;
+}
+
+// ---------------------------------------------------------------------
+// VL6180X INIT
+// ---------------------------------------------------------------------
+
+void init_VL6(void) {
+
+    // 1. Turn off all sensors
+    for (uint8_t i = 0; i < VN; i++) {
+      pinMode(vl6[i].shdnPin, OUTPUT);
+      digitalWrite(vl6[i].shdnPin, LOW);
+    }
+
+    delay(100);
+
+    // 2. Bring up one sensor at a time: address, ID check, init, start ranging
+    for (uint8_t i = 0; i < VN; i++) {
+
+      VL6Sensor &s = vl6[i];
+      uint8_t newAddr = VL6_BASE_ADDR + i;
+
+      digitalWrite(s.shdnPin, HIGH);
+      delay(100);
+
+      // 2a. Assign new address (the sensor wakes up at 0x29)
+      uint8_t result = VL6_Write(VL6_DEFAULT_ADDR, VL6_REG_I2C_ADDR, newAddr);
+
+      if (result != 0) {
+        Serial.print("Sensor ");
+        Serial.print(i + 1);
+        Serial.print(" address assignment error. Code: ");
+        Serial.println(result);
+        VL6_MarkOffline(s);
+        continue;
+      }
+
+      Serial.print("Sensor ");
+      Serial.print(i + 1);
+      Serial.print(" address assigned: 0x");
+      Serial.println(newAddr, HEX);
+
+      // 2b. Verify MODEL_ID at the new address
+      uint8_t modelId = 0;
+      result = VL6_Read(newAddr, VL6_REG_ID, modelId);
+
+      if (result != 0) {
+        Serial.print("Sensor ");
+        Serial.print(i + 1);
+        Serial.print(" MODEL_ID read error: ");
+        Serial.println(result);
+        VL6_MarkOffline(s);
+        continue;
+      }
+
+      if (modelId != VL6_MODEL_ID) {
+        Serial.print("Sensor ");
+        Serial.print(i + 1);
+        Serial.print(" unexpected MODEL_ID: 0x");
+        Serial.println(modelId, HEX);
+        VL6_MarkOffline(s);
+        continue;
+      }
+
+      // 2c. Adafruit library used only for its init sequence.
+      //     The object is local: it's destroyed at the end of this iteration,
+      //     the chip keeps its configuration.
+      Adafruit_VL6180X drv(newAddr);
+
+      if (!drv.begin()) {
+        Serial.print("Sensor ");
+        Serial.print(i + 1);
+        Serial.println(" Adafruit initialization FAILED");
+        VL6_MarkOffline(s);
+        continue;
+      }
+
+      drv.startRangeContinuous(100);   // continuous ranging every 100 ms
+
+      // 2d. Success: publish the sensor as OK
+      s.addr       = newAddr;
+      s.status     = DEV_OK;
+      s.failCount  = 0;
+      s.lastGoodMs = millis();
+
+      Serial.print("Sensor ");
+      Serial.print(i + 1);
+      Serial.println(" ready, continuous ranging started");
+    }
+
+    Serial.println("VL6 initialization completed.");
+}
+
+// ---------------------------------------------------------------------
+// VL6180X UPDATE
+// ---------------------------------------------------------------------
+void updateVL6(VL6Sensor &s) {
+
+  // Offline: nothing to read. Recovery belongs to the future supervisor task.
+  // TODO supervisor: pulse SHDN, re-assign address, re-init
+  if (s.status == DEV_OFFLINE) return;
+
+  uint8_t intStatus = 0;
+  bool ok = (VL6_Read(s.addr, VL6_REG_INT_STATUS, intStatus) == 0);
+
+  // Range interrupt bits (2:0): 4 = new sample ready
+  if (ok && (intStatus & 0x07) == 0x04) {
+
+    uint8_t rStatus = 0, range = 0;
+
+    ok = (VL6_Read(s.addr, VL6_REG_RANGE_STATUS, rStatus) == 0)
+      && (VL6_Read(s.addr, VL6_REG_RANGE_VAL,    range)   == 0)
+      && (VL6_Write(s.addr, VL6_REG_INT_CLEAR, 0x07)      == 0);
+
+    if (ok) {                                  // commit together
+      s.rangeStatus = rStatus >> 4;            // 0 = valid measurement
+      if (s.rangeStatus == 0) {
+        s.rangeMm = range;                     // only valid ranges overwrite the distance
+      }
+      s.lastGoodMs = millis();
+    }
+  }
+  // else: bus is fine, there is just no new sample yet. Not a failure.
+
+  if (ok) {
+    s.failCount = 0;
+    s.status    = DEV_OK;
+    return;
+  }
+
+  // I2C failure
+  if (++s.failCount >= VL6_MAX_FAILS) {
+    s.rangeMm     = 0;
+    s.rangeStatus = 0;
+    s.status      = DEV_OFFLINE;
+    s.nextRetryMs = millis() + 1000;
+  } else {
+    s.status = DEV_STALE;                      // keep last good distance
+  }
+}
+
+// ---------------------------------------------------------------------
+// INA219
+// ---------------------------------------------------------------------
+void init_INA(void) {
+  const uint8_t SETUP_TRIES = 3;
+
+  for (uint8_t i = 0; i < N; i++) {
+    InaSensor &s = ina_sensor[i];
+    bool ok = false;
+
+    for (uint8_t t = 0; t < SETUP_TRIES && !ok; t++) {
+      ok = writeINA(s.addr, REG_CALIB, CAL);
+      if (!ok) delay(50);
+    }
+
+    if (ok) {
+      s.status     = DEV_OK;
+      s.failCount  = 0;
+      s.lastGoodMs = millis();
+      Serial.print("INA 0x");
+      Serial.print(s.addr, HEX);
+      Serial.println(" ready");
+    } else {
+      s.status      = DEV_OFFLINE;
+      s.nextRetryMs = millis() + RETRY_INTERVAL_MS;
+      Serial.print("INA 0x");
+      Serial.print(s.addr, HEX);
+      Serial.println(" not found, marked OFFLINE");
+    }
+  }
+}
+
+// ---------------------------------------------------------------------
+// INA219 I2C READ
+// ---------------------------------------------------------------------
+bool readINA(uint8_t addr, uint8_t reg, uint16_t &value) {
+  Wire.beginTransmission(addr);
+  Wire.write(reg);
+  if (Wire.endTransmission() != 0)
+    return false;                                // sensor didn't ACK
+
+  if (Wire.requestFrom(addr, (uint8_t)2) != 2)
+    return false;                                // fewer than 2 bytes arrived
+
+  uint8_t high = Wire.read();
+  uint8_t low  = Wire.read();
+  value = ((uint16_t)high << 8) | low;
+  return true;
+}
+
+// ---------------------------------------------------------------------
+// INA219 I2C WRITE
+// ---------------------------------------------------------------------
+bool writeINA(uint8_t addr, uint8_t reg, uint16_t value) {
+  Wire.beginTransmission(addr);
+  Wire.write(reg);
+  Wire.write(value >> 8);
+  Wire.write(value & 0xFF);
+  return Wire.endTransmission() == 0;
+}
+
+// ---------------------------------------------------------------------
+// INA219 UPDATE
+// ---------------------------------------------------------------------
+void updateINA(InaSensor &s) {
+  uint32_t now = millis();
+
+  // Offline: only try to bring it back, at a slow rate
+  if (s.status == DEV_OFFLINE) {
+    if (now < s.nextRetryMs) return;
+    if (writeINA(s.addr, REG_CALIB, CAL)) {      // re-calibrate = proof it's alive
+      s.status = DEV_OK;
+      s.failCount = 0;
+    } else {
+      s.nextRetryMs = now + RETRY_INTERVAL_MS;
+    }
+    return;                                      // real data next cycle
+  }
+
+  uint16_t rShunt, rBus, rPower, rCurrent;
+  bool ok = readINA(s.addr, REG_SHUNTVOLT, rShunt) &&
+            readINA(s.addr, REG_BUSVOLT,   rBus)   &&
+            readINA(s.addr, REG_POWER,     rPower) &&
+            readINA(s.addr, REG_CURRENT,   rCurrent);
+
+  if (ok) {                                      // commit everything at once
+    s.shuntV     = (int16_t)rShunt * 0.00001;
+    s.busV       = (rBus >> 3) * 0.004;
+    s.power      = rPower * POWER_LSB;
+    s.current    = (int16_t)rCurrent * CURRENT_LSB;
+    s.failCount  = 0;
+    s.status     = DEV_OK;
+    s.lastGoodMs = now;
+    return;
+  }
+
+  s.failCount++;
+  if (s.failCount >= MAX_FAILS) {
+    s.shuntV = s.busV = s.power = s.current = 0;
+    s.status = DEV_OFFLINE;
+    s.nextRetryMs = now + RETRY_INTERVAL_MS;
+  } else {
+    s.status = DEV_STALE;                        // keep last good values
+  }
+}
+
+// ---------------------------------------------------------------------
+// MOTORES
+// ---------------------------------------------------------------------
+
+void init_motors(void) {
+
+  // Wake both drivers (HIGH = awake)
+  pinMode(SLEEP_1_2, OUTPUT);
+  pinMode(SLEEP_3_4, OUTPUT);
+  digitalWrite(SLEEP_1_2, HIGH);
+  digitalWrite(SLEEP_3_4, HIGH);
+
+  for (auto &m : motors) {
+    pinMode(m.in1, OUTPUT);
+    pinMode(m.in2, OUTPUT);
+    analogWrite(m.in1, 0);   // start stopped
+    analogWrite(m.in2, 0);
+    m.sleep = true;          // mirrors the hardware state: driver awake
+  }
+}
+
+// speed: 0-255
+void motorSet(MTR &m, int16_t speed) {
+  speed = constrain(speed, -255, 255);
+  m.speed = speed;
+
+  int16_t s = m.invert ? -speed : speed;   // flip for mirrored motors
+
+  if (s >= 0) {
+    analogWrite(m.in1, s);
+    analogWrite(m.in2, 0);
+  } else {
+    analogWrite(m.in1, 0);
+    analogWrite(m.in2, -s);
+  }
+}
+// ---------------------------------------------------------------------
+// FINGER UPDATE
+// ---------------------------------------------------------------------
+
+void updateFingers(void) {
+  for (uint8_t i = 0; i < FINGER_COUNT; i++) {
+    Finger &f = fingers[i];
+
+    f.shuntV    = ina_sensor[i].shuntV;
+    f.busV      = ina_sensor[i].busV;
+    f.power     = ina_sensor[i].power;
+    f.current   = ina_sensor[i].current;
+    f.inaStatus = ina_sensor[i].status;
+
+    f.distance    = vl6[i].rangeMm;
+    f.rangeStatus = vl6[i].rangeStatus;
+    f.vl6Status   = vl6[i].status;
+
+    f.speed = motors[i].speed;
+    f.sleep = motors[i].sleep;
+  }
+}
+
+// ---------------------------------------------------------------------
+// DISPLAY
+// ---------------------------------------------------------------------
+const char* statusName(DevStatus s) {
+  switch (s) {
+    case DEV_OK:      return "OK";
+    case DEV_STALE:   return "STALE";
+    case DEV_OFFLINE: return "OFFLINE";
+  }
+  return "?";
+}
+
+void displayFingers(void) {
+  Serial.printf("\n t = %lu ms\n", millis());
+  Serial.println("FINGER   | DIST mm | SETPT | VL6       | CURR mA | BUS V  | POWER mW | SHUNT mV | INA     | SPEED");
+  Serial.println("---------+---------+-------+-----------+---------+--------+----------+----------+---------+------");
+
+  for (uint8_t i = 0; i < FINGER_COUNT; i++) {
+    const Finger &f = fingers[i];
+
+    char dist[8], vl[12], cur[10], bus[10], pwr[10], shn[10], stp[8];
+
+    // VL6180X columns
+    if (f.vl6Status == DEV_OFFLINE) {
+      strcpy(dist, "--");
+      strcpy(vl, "OFFLINE");
+    } else {
+      snprintf(dist, sizeof(dist), "%u", f.distance);
+      if (f.rangeStatus != 0)
+        snprintf(vl, sizeof(vl), "%s r%u", statusName(f.vl6Status), f.rangeStatus);
+      else
+        snprintf(vl, sizeof(vl), "%s", statusName(f.vl6Status));
+    }
+
+    // INA219 columns
+    if (f.inaStatus == DEV_OFFLINE) {
+      strcpy(cur, "--");
+      strcpy(bus, "--");
+      strcpy(pwr, "--");
+      strcpy(shn, "--");
+    } else {
+      snprintf(cur, sizeof(cur), "%.1f", f.current * 1000.0f);
+      snprintf(bus, sizeof(bus), "%.3f", f.busV);
+      snprintf(pwr, sizeof(pwr), "%.1f", f.power * 1000.0f);
+      snprintf(shn, sizeof(shn), "%.2f", f.shuntV * 1000.0f);
+    }
+
+    Serial.printf("%-8s | %7s | %5d | %-9s | %7s | %6s | %8s | %8s | %-7s | %5d\n",
+                  FINGER_NAMES[i], dist, (int)f.set_point, vl, cur, bus, pwr, shn,
+                  statusName(f.inaStatus), f.speed);
+  }
+}
