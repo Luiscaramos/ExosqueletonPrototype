@@ -17,7 +17,7 @@ class CapturyBridge(Node):
     def __init__(self):
         super().__init__('captury_bridge')
 
-        self.declare_parameter('host', '10.130.5.164')
+        self.declare_parameter('host', '192.168.4.1')
         self.declare_parameter('port', 2101)
         self.declare_parameter('hand_joint', 49)
         self.declare_parameter('finger_first', 50)

@@ -1,6 +1,8 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 
@@ -9,13 +11,15 @@ def generate_launch_description():
         get_package_share_directory('captury_bridge'), 'config', 'captury.rviz')
 
     return LaunchDescription([
+        DeclareLaunchArgument('host', default_value='192.168.4.1',
+                              description='IP de la computadora con CapturyLive'),
         Node(
             package='captury_bridge',
             executable='bridge_node',
             name='captury_bridge',
             output='screen',
             parameters=[{
-                'host': '10.130.5.164',
+                'host': LaunchConfiguration('host'),
                 'port': 2101,
                 'hand_joint': 49,
                 'finger_first': 50,
