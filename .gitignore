@@ -43,3 +43,6 @@ fp-info-cache
 *.kicad_prl
 
 *.vscode/
+
+# Arduino secrets (WiFi credentials)
+secrets.h
