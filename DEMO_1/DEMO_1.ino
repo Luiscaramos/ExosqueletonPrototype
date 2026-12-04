@@ -70,6 +70,7 @@ enum DevStatus : uint8_t { DEV_OK, DEV_STALE, DEV_OFFLINE };
 #define VL6_REG_RANGE_VAL     0x0062
 
 const uint8_t VL6_MAX_FAILS = 5;
+const uint8_t VL6_OFFSET_MM = 5;        // subtracted from every reading: 5 mm reads as 0
 
 const uint8_t VL6_BASE_ADDR   = 0x30;
 const uint8_t VL6_ERR_NO_DATA = 5;      // returned when the sensor sends no byte
@@ -83,6 +84,7 @@ struct VL6Sensor {
   uint8_t   failCount   = 0;
   uint32_t  lastGoodMs  = 0;
   uint32_t  nextRetryMs = 0;
+  int64_t   sampleUs    = 0;   // esp_timer time of the last VALID distance
 
   VL6Sensor(uint8_t pin = 0) : shdnPin(pin) {}
 };
@@ -119,6 +121,7 @@ struct InaSensor {
   uint8_t   failCount   = 0;
   uint32_t  lastGoodMs  = 0;
   uint32_t  nextRetryMs = 0;
+  int64_t   sampleUs    = 0;   // esp_timer time of the last good reading
 
   InaSensor(uint8_t a = 0) : addr(a) {}
 };
@@ -172,10 +175,12 @@ struct Finger {
   float     busV    = 0;
   float     power   = 0;
   float     current = 0;
+  int64_t   currentUs = 0;             // esp_timer time of the INA reading
   DevStatus inaStatus = DEV_OFFLINE;
 
   // VL6180X
   uint8_t   distance    = 0;           // mm, matches rangeMm
+  int64_t   distanceUs  = 0;           // esp_timer time of the distance reading
   uint8_t   rangeStatus = 0;
   uint8_t   set_point   = 0;
   DevStatus vl6Status   = DEV_OFFLINE;
@@ -190,17 +195,23 @@ Finger fingers[FINGER_COUNT];
 // ---------------------------------------------------------------------
 // ROS 2 publishing (micro-ROS over WiFi)
 // ---------------------------------------------------------------------
-// One row per finger, all fields float (required by enviarStructs).
-// Published on topic "esp32/sensores" as Float32MultiArray, shape [4 x 4]:
-//   row i = [ distance_mm, current_mA, speed, set_point ]
-//   rows in order INDICE, MEDIO, ANULAR, MENIQUE
-// distance/current are NaN when their sensor is OFFLINE.
+// Published on topic "esp32/sensores" as std_msgs/Float64MultiArray:
+//   data[0]            = t_publish : when this message was built
+//   data[1 + 6*i + k]  = finger i, field k (layout.data_offset = 1, shape [4 x 6])
+//     row = [ t_distance, distance_mm, t_current, current_mA, speed, set_point ]
+//     rows in order INDICE, MEDIO, ANULAR, MENIQUE
+// Times are seconds since epoch on the PC clock (micro-ROS time sync), the
+// same clock as MediaPipe, Captury and the rosbag. t_distance / t_current
+// are when that value was READ from the sensor, not when it was sent.
+// NaN: sensor OFFLINE, or clock not yet synchronized (times only).
 // speed is the motor command -255..255 (sign = direction), set_point in mm.
 struct FingerMsg {
-  float distance_mm;
-  float current_mA;
-  float speed;
-  float set_point;
+  double t_distance;
+  double distance_mm;
+  double t_current;
+  double current_mA;
+  double speed;
+  double set_point;
 };
 
 FingerMsg rosData[FINGER_COUNT];
@@ -544,7 +555,9 @@ void updateVL6(VL6Sensor &s) {
     if (ok) {                                  // commit together
       s.rangeStatus = rStatus >> 4;            // 0 = valid measurement
       if (s.rangeStatus == 0) {
-        s.rangeMm = range;                     // only valid ranges overwrite the distance
+        // only valid ranges overwrite the distance; offset applied, clamped at 0
+        s.rangeMm  = (range > VL6_OFFSET_MM) ? range - VL6_OFFSET_MM : 0;
+        s.sampleUs = esp_timer_get_time();     // when this distance was read
       }
       s.lastGoodMs = millis();
     }
@@ -658,6 +671,7 @@ void updateINA(InaSensor &s) {
     s.busV       = (rBus >> 3) * 0.004;
     s.power      = rPower * POWER_LSB;
     s.current    = (int16_t)rCurrent * CURRENT_LSB;
+    s.sampleUs   = esp_timer_get_time();      // when these values were read
     s.failCount  = 0;
     s.status     = DEV_OK;
     s.lastGoodMs = now;
@@ -722,9 +736,11 @@ void updateFingers(void) {
     f.busV      = ina_sensor[i].busV;
     f.power     = ina_sensor[i].power;
     f.current   = ina_sensor[i].current;
+    f.currentUs = ina_sensor[i].sampleUs;
     f.inaStatus = ina_sensor[i].status;
 
     f.distance    = vl6[i].rangeMm;
+    f.distanceUs  = vl6[i].sampleUs;
     f.rangeStatus = vl6[i].rangeStatus;
     f.vl6Status   = vl6[i].status;
 
@@ -746,13 +762,18 @@ void publishFingers(void) {
 
   for (uint8_t i = 0; i < FINGER_COUNT; i++) {
     const Finger &f = fingers[i];
-    rosData[i].distance_mm = (f.vl6Status == DEV_OFFLINE) ? NAN : (float)f.distance;
-    rosData[i].current_mA  = (f.inaStatus == DEV_OFFLINE) ? NAN : f.current * 1000.0f;
-    rosData[i].speed       = (float)motors[i].speed;   // live value, not the snapshot
-    rosData[i].set_point   = (float)f.set_point;
+    bool vlOff  = (f.vl6Status == DEV_OFFLINE);
+    bool inaOff = (f.inaStatus == DEV_OFFLINE);
+    rosData[i].t_distance  = vlOff  ? NAN : ros.tiempo(f.distanceUs);
+    rosData[i].distance_mm = vlOff  ? NAN : (double)f.distance;
+    rosData[i].t_current   = inaOff ? NAN : ros.tiempo(f.currentUs);
+    rosData[i].current_mA  = inaOff ? NAN : f.current * 1000.0;
+    rosData[i].speed       = (double)motors[i].speed;   // live value, not the snapshot
+    rosData[i].set_point   = (double)f.set_point;
   }
 
-  ros.enviarStructs(rosData);
+  const double cabecera[1] = { ros.tiempo(esp_timer_get_time()) };   // t_publish
+  ros.enviarStructs(cabecera, rosData);
 }
 
 // ---------------------------------------------------------------------
