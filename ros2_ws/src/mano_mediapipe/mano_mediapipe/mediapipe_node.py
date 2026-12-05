@@ -2,6 +2,10 @@
 
 Publica /mano_mp/angulos (sensor_msgs/JointState), en GRADOS:
     0 = articulacion recta, mas grande = mas doblada.
+Publica /mano_mp/landmarks (geometry_msgs/PoseArray): los 21 puntos crudos
+    de MediaPipe (world landmarks, metros, origen ~centro de la mano), en el
+    orden de MediaPipe (0 = muneca ... 20 = punta del menique). Sin suavizado.
+    Sirve para recalcular angulos despues, desde un rosbag.
 """
 import os
 import time
@@ -17,6 +21,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.executors import ExternalShutdownException
 from sensor_msgs.msg import JointState
+from geometry_msgs.msg import Pose, PoseArray
 
 MODEL_URL = ('https://storage.googleapis.com/mediapipe-models/hand_landmarker/'
              'hand_landmarker/float16/1/hand_landmarker.task')
@@ -82,6 +87,7 @@ class ManoMediaPipe(Node):
         self.show = self.get_parameter('show_image').value
 
         self.pub = self.create_publisher(JointState, 'mano_mp/angulos', 10)
+        self.pub_lm = self.create_publisher(PoseArray, 'mano_mp/landmarks', 10)
 
         if not os.path.exists(MODEL_PATH):
             self.get_logger().info('Descargando modelo hand_landmarker.task ...')
@@ -115,6 +121,10 @@ class ManoMediaPipe(Node):
             self.get_logger().warn('Sin imagen de la camara', throttle_duration_sec=2.0)
             return
 
+        # Hora de captura del frame (no de fin de procesamiento): asi se alinea
+        # mejor con el ESP32 y Captury en el rosbag
+        stamp = self.get_clock().now().to_msg()
+
         frame = cv2.flip(frame, 1)
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
@@ -125,13 +135,23 @@ class ManoMediaPipe(Node):
         for i, world in enumerate(result.hand_world_landmarks):
             if result.handedness[i][0].category_name != self.hand:
                 continue
+            lm_msg = PoseArray()
+            lm_msg.header.stamp = stamp
+            lm_msg.header.frame_id = 'mano_mp'
+            for lm in world:
+                p = Pose()
+                p.position.x, p.position.y, p.position.z = float(lm.x), float(lm.y), float(lm.z)
+                p.orientation.w = 1.0
+                lm_msg.poses.append(p)
+            self.pub_lm.publish(lm_msg)
+
             ang = joint_angles(world)
             if self.prev is not None:
                 ang = self.smoothing * self.prev + (1 - self.smoothing) * ang
             self.prev = ang
 
             msg = JointState()
-            msg.header.stamp = self.get_clock().now().to_msg()
+            msg.header.stamp = stamp
             msg.name = NAMES
             msg.position = ang.tolist()
             self.pub.publish(msg)

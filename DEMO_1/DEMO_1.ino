@@ -29,6 +29,23 @@ int valor = 0;
 bool nuevoValor = false;
 
 // ---------------------------------------------------------------------
+// SWEEP MODE (automatic back and forth)  <-- adjust here
+// ---------------------------------------------------------------------
+// BARRIDO = true : set point alternates SP_A_MM <-> SP_B_MM by itself.
+//                  When every finger arrives, hold PAUSA_MS, then go to the
+//                  other end. If they don't all arrive within
+//                  TIMEOUT_MOV_MS, switch anyway (never push forever).
+// BARRIDO = false: set point typed in the Serial Monitor (WiFi mode only).
+const bool     BARRIDO        = true;
+const uint8_t  SP_A_MM        = 10;     // distances already include the 5 mm offset
+const uint8_t  SP_B_MM        = 40;
+const uint32_t PAUSA_MS       = 1000;
+const uint32_t TIMEOUT_MOV_MS = 5000;
+
+// Safety: a finger whose distance is older than this is stopped
+const uint32_t DIST_VIEJA_MS  = 300;
+
+// ---------------------------------------------------------------------
 // PINS
 // ---------------------------------------------------------------------
 
@@ -235,6 +252,8 @@ void        displayFingers(void);
 // FUNCTION PROTOTYPES
 // ---------------------------------------------------------------------
 void leerSerial();
+void ponerSetPoint(uint8_t sp);
+void actualizarBarrido(bool todosEnPosicion);
 
 void    init_VL6(void);
 uint8_t VL6_Read(uint8_t addr, uint16_t reg, uint8_t &data);
@@ -302,9 +321,17 @@ void loop() {
 
   // 2. Control de cada dedo
   bool todosEnPosicion = true;
+  int64_t ahoraUs = esp_timer_get_time();
 
   for (uint8_t i = 0; i < N; i++) {
-    if (fingers[i].vl6Status == DEV_OFFLINE){continue;}
+    // Safety: no sensor, or no fresh valid distance -> motor stopped
+    bool sinDato = (fingers[i].vl6Status == DEV_OFFLINE) ||
+                   (fingers[i].distanceUs == 0) ||
+                   (ahoraUs - fingers[i].distanceUs > (int64_t)DIST_VIEJA_MS * 1000);
+    if (sinDato) {
+      motorSet(motors[i], 0);
+      continue;
+    }
     float error = fingers[i].distance - fingers[i].set_point;
 
     if (error > 4) {
@@ -320,14 +347,17 @@ void loop() {
     }
   }
 
-  // 3. Aceptar nuevo set_point solo cuando todos llegaron
-  if (todosEnPosicion) {
+  // 3. Nuevo set_point
+  if (BARRIDO) {
+    actualizarBarrido(todosEnPosicion);
+  }
+  else if (todosEnPosicion) {
+    // Aceptar nuevo set_point (Serial) solo cuando todos llegaron
     leerSerial();
 
-    for (uint8_t i = 0; i < N; i++) {    
+    for (uint8_t i = 0; i < N; i++) {
       fingers[i].set_point = valor;
     }
-
   }
 
   // 4. ROS: keep the connection alive and publish
@@ -368,6 +398,46 @@ void loop() {
 
 
 
+
+// ---------------------------------------------------------------------
+// Barrido: set point alterna entre SP_A_MM y SP_B_MM
+// ---------------------------------------------------------------------
+void ponerSetPoint(uint8_t sp) {
+  for (uint8_t i = 0; i < FINGER_COUNT; i++) fingers[i].set_point = sp;
+}
+
+void actualizarBarrido(bool todosEnPosicion) {
+  static bool     iniciado  = false;
+  static bool     haciaB    = false;   // false: going to A, true: going to B
+  static bool     enPausa   = false;
+  static uint32_t inicioMov = 0;       // when the current move started
+  static uint32_t llegada   = 0;       // when all fingers arrived
+
+  uint32_t ahora = millis();
+  if (!iniciado) {                     // first call: go to A
+    iniciado  = true;
+    inicioMov = ahora;
+    ponerSetPoint(SP_A_MM);
+    return;
+  }
+
+  bool cambiar = false;
+  if (todosEnPosicion) {
+    if (!enPausa) { enPausa = true; llegada = ahora; }       // arrived: hold
+    else if (ahora - llegada >= PAUSA_MS) cambiar = true;    // held enough
+  }
+  else {
+    enPausa = false;
+    if (ahora - inicioMov >= TIMEOUT_MOV_MS) cambiar = true; // stuck: give up
+  }
+
+  if (cambiar) {
+    haciaB    = !haciaB;
+    enPausa   = false;
+    inicioMov = ahora;
+    ponerSetPoint(haciaB ? SP_B_MM : SP_A_MM);
+  }
+}
 
 // ---------------------------------------------------------------------
 // Serial y comunicacion
