@@ -6,6 +6,12 @@ Publica /mano_mp/landmarks (geometry_msgs/PoseArray): los 21 puntos crudos
     de MediaPipe (world landmarks, metros, origen ~centro de la mano), en el
     orden de MediaPipe (0 = muneca ... 20 = punta del menique). Sin suavizado.
     Sirve para recalcular angulos despues, desde un rosbag.
+
+Tiempo: header.stamp = instante en que el driver de la camara (V4L2) recibio
+el frame, pasado al reloj del PC; el mismo reloj que Captury y el ESP32. Si
+la camara no da esa hora se usa la de llegada del frame al nodo (mas tardia).
+En los dos casos falta el retardo interno de la camara (exposicion + lectura
+del sensor), que es casi constante: se puede estimar despues contra Captury.
 """
 import os
 import time
@@ -20,6 +26,7 @@ from mediapipe.tasks.python import vision
 import rclpy
 from rclpy.node import Node
 from rclpy.executors import ExternalShutdownException
+from rclpy.time import Time
 from sensor_msgs.msg import JointState
 from geometry_msgs.msg import Pose, PoseArray
 
@@ -107,13 +114,52 @@ class ManoMediaPipe(Node):
         self.cap = cv2.VideoCapture(cam)
         if not self.cap.isOpened():
             self.get_logger().error(f'No se pudo abrir la camara {cam}')
+        # Cola de 1 frame: si MediaPipe va mas lento que la camara se pierden
+        # frames en vez de procesar frames viejos
+        self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+
+        self.hora_driver = None    # True = stamp con la hora del driver
+        self.edades_ms = []        # edad de los frames (para el resumen periodico)
+        self.frames = 0
+        self.detecciones = 0
 
         self.prev = None
         self.t0 = time.monotonic()
         self.last_ts = -1
         rate = max(float(self.get_parameter('rate').value), 1.0)
         self.create_timer(1.0 / rate, self.tick)
+        self.create_timer(10.0, self.resumen_tiempo)
         self.get_logger().info(f'Publicando angulos de la mano {self.hand} en /mano_mp/angulos')
+
+    def hora_captura(self):
+        """Hora del frame recien leido, en nanosegundos del reloj del PC."""
+        ahora_ns = time.time_ns()
+        # V4L2: hora del frame en el reloj monotonico del PC (ms)
+        edad_s = time.monotonic() - self.cap.get(cv2.CAP_PROP_POS_MSEC) / 1000.0
+        ok = 0.0 <= edad_s <= 1.0
+        if ok != self.hora_driver:
+            self.hora_driver = ok
+            if ok:
+                self.get_logger().info('Stamp = hora del driver de la camara. '
+                                       f'Edad del frame: {edad_s * 1000:.1f} ms')
+            else:
+                self.get_logger().warn('La camara no da una hora valida (edad '
+                                       f'{edad_s:.3f} s): uso la hora de llegada')
+        if not ok:
+            return ahora_ns
+        self.edades_ms.append(edad_s * 1000.0)
+        return ahora_ns - int(edad_s * 1e9)
+
+    def resumen_tiempo(self):
+        """Cada 10 s: frames por segundo, detecciones y edad de los frames."""
+        e, self.edades_ms = self.edades_ms, []
+        n, d, self.frames, self.detecciones = self.frames, self.detecciones, 0, 0
+        if not n:
+            return
+        edad = (f'edad media {sum(e) / len(e):.1f} ms (min {min(e):.1f}, max {max(e):.1f})'
+                if e else 'sin hora del driver')
+        self.get_logger().info(f'MediaPipe: {n / 10.0:.0f} frames/s | mano {self.hand} '
+                               f'en {100.0 * d / n:.0f} % | {edad}')
 
     def tick(self):
         ok, frame = self.cap.read()
@@ -123,7 +169,8 @@ class ManoMediaPipe(Node):
 
         # Hora de captura del frame (no de fin de procesamiento): asi se alinea
         # mejor con el ESP32 y Captury en el rosbag
-        stamp = self.get_clock().now().to_msg()
+        stamp = Time(nanoseconds=self.hora_captura()).to_msg()
+        self.frames += 1
 
         frame = cv2.flip(frame, 1)
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
@@ -135,6 +182,7 @@ class ManoMediaPipe(Node):
         for i, world in enumerate(result.hand_world_landmarks):
             if result.handedness[i][0].category_name != self.hand:
                 continue
+            self.detecciones += 1
             lm_msg = PoseArray()
             lm_msg.header.stamp = stamp
             lm_msg.header.frame_id = 'mano_mp'
