@@ -20,5 +20,5 @@ setup(
     description='Grabacion sincronizada (rosbag) de ESP32, MediaPipe y CapturyLive',
     license='MIT',
     tests_require=['pytest'],
-    entry_points={'console_scripts': []},
+    entry_points={'console_scripts': ['extractor = exo_registro.extractor:main']},
 )

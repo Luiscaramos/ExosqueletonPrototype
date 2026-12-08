@@ -10,7 +10,14 @@ Publica (todo en el frame 'captury': X adelante, Y izquierda, Z arriba, metros):
   /mano/angulos         JointState  flexion en GRADOS en cada articulacion
                                     (0 = recta), misma formula que MediaPipe
   /mano/posicion        PointStamped muneca
-  /mano/dedos           MarkerArray  esferas, numeros y huesos (RViz)
+  /mano/dedos           MarkerArray  esferas, numeros, huesos y longitudes (RViz)
+  /mano/nombres         String       nombre de cada pose de /mano/articulaciones,
+                                     en su orden, separados por comas (wrist,
+                                     thumb_cmc, ..., index_tip, ...). Una vez.
+
+Escucha /mano/falanges (JointState, lo publica exo_registro/extractor): la
+longitud medida de cada falange (position, mm), con el nombre de la
+articulacion donde empieza. Si llega, se dibuja en RViz junto a cada hueso.
 
 Tiempo: header.stamp = instante en que Captury CAPTURO la pose, convertido al
 reloj del PC (sincronizacion de RemoteCaptury), igual que los tiempos del
@@ -24,10 +31,11 @@ import numpy as np
 import rclpy
 from rclpy.node import Node
 from rclpy.executors import ExternalShutdownException
+from rclpy.qos import DurabilityPolicy, QoSProfile
 from rclpy.time import Time
 from geometry_msgs.msg import Point, PointStamped, Pose, PoseArray
 from sensor_msgs.msg import JointState
-from std_msgs.msg import ColorRGBA
+from std_msgs.msg import ColorRGBA, String
 from visualization_msgs.msg import Marker, MarkerArray
 from remotecaptury import RemoteCaptury
 
@@ -44,6 +52,9 @@ NOMBRES_MP = {
     20: 'pinky_cmc', 21: 'pinky_mcp', 22: 'pinky_pip', 23: 'pinky_dip', 24: None,
 }
 LADO_TXT = {'left': ('left', 'izq', 'l_', '_l'), 'right': ('right', 'der', 'r_', '_r')}
+
+# "Latched": quien se suscriba despues recibe igual el ultimo mensaje
+LATCH = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
 # Captury (Y arriba) -> ROS (Z arriba): (x, y, z) -> (z, x, y). Es una rotacion.
 P = np.array([[0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])
@@ -128,6 +139,9 @@ class CapturyBridge(Node):
         self.pub_ang = self.create_publisher(JointState, 'mano/angulos', 10)
         self.pub_mano = self.create_publisher(PointStamped, 'mano/posicion', 10)
         self.pub_vis = self.create_publisher(MarkerArray, 'mano/dedos', 10)
+        self.pub_nom = self.create_publisher(String, 'mano/nombres', LATCH)
+        self.falanges = {}         # articulacion -> longitud medida (mm)
+        self.create_subscription(JointState, 'mano/falanges', self.on_falanges, LATCH)
 
         self.lock = threading.Lock()
         self.esqueletos = {}       # actor_id -> (padres, Mano)
@@ -171,6 +185,27 @@ class CapturyBridge(Node):
             with self.lock:
                 self.esqueletos[aid] = mano
             self.imprimir_esqueleto(a, mano)
+            self.pub_nom.publish(String(data=','.join(self.nombres_poses(mano))))
+
+    def nombres_poses(self, mano):
+        """Nombre de cada pose de /mano/articulaciones, en el mismo orden."""
+        out = []
+        for k, i in enumerate(mano.indices):
+            n = mano.nombres.get(i)
+            if k == 0:
+                n = 'wrist'
+            elif n is None:      # punta del dedo: toma el dedo de su padre
+                padre = mano.nombres.get(mano.padres.get(i)) or ''
+                n = padre.split('_')[0] + '_tip' if '_' in padre else str(i)
+            out.append(n)
+        return out
+
+    def on_falanges(self, msg):
+        """Longitudes medidas por el extractor (una sola vez por test)."""
+        with self.lock:
+            self.falanges = dict(zip(msg.name, msg.position))
+        self.get_logger().info(f'Recibidas {len(msg.name)} longitudes de falanges: '
+                               'se muestran en RViz')
 
     def elegir_mano(self, actor):
         joints = actor.get('joints')
@@ -335,6 +370,24 @@ class CapturyBridge(Node):
                 for v in (pos[p], pos[i]):
                     huesos.points.append(Point(x=float(v[0]), y=float(v[1]), z=float(v[2])))
         arr.markers.append(huesos)
+
+        # Longitud medida (mm) junto al centro de cada hueso
+        with self.lock:
+            falanges = dict(self.falanges)
+        for nombre, _, j, c in mano.angulos:
+            if nombre not in falanges:
+                continue
+            v = (pos[j] + pos[c]) / 2.0
+            m = Marker()
+            m.header.stamp, m.header.frame_id = stamp, 'captury'
+            m.ns, m.id, m.type = 'longitudes', j, Marker.TEXT_VIEW_FACING
+            m.pose.position.x, m.pose.position.y = float(v[0]), float(v[1])
+            m.pose.position.z = float(v[2]) + 0.008
+            m.pose.orientation.w = 1.0
+            m.text = f'{falanges[nombre]:.1f}'
+            m.scale.z = 0.008
+            m.color = ColorRGBA(r=0.3, g=1.0, b=1.0, a=1.0)
+            arr.markers.append(m)
 
         if self.etiquetas:
             for i in mano.indices:

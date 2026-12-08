@@ -5,11 +5,16 @@ Fuentes (cada una se puede apagar con su argumento):
   - CapturyLive (referencia, mano izq) -> /mano/angulos, /mano/articulaciones, /mano/posicion
   - Camara + MediaPipe (APAGADO por defecto) -> /mano_mp/angulos, /mano_mp/landmarks
 
+Ademas arranca el extractor: mide las falanges una vez al empezar y, al
+terminar, exporta el test para MATLAB (matlab/tests/test_<numero>.csv).
+
 Uso:
   ros2 launch exo_registro registro.launch.py nombre:=sujeto1_abrir_cerrar
   ros2 launch exo_registro registro.launch.py rviz:=true          # ver la mano mientras graba
   ros2 launch exo_registro registro.launch.py transporte:=udp     # ESP32 por WiFi
   ros2 launch exo_registro registro.launch.py captury:=false      # sin Captury
+  ros2 launch exo_registro registro.launch.py tests:=~/mis_tests  # otra carpeta para el test
+  ros2 launch exo_registro registro.launch.py exportar:=false     # solo el bag, sin test
 
 El bag queda en <carpeta>/<nombre>_<fecha_hora>/. Ctrl+C para terminar.
 Antes: cerrar el Monitor Serie del Arduino IDE y cualquier otro agente
@@ -35,6 +40,7 @@ TOPICOS_CAPTURY = [
     '/mano/angulos',          # flexion (grados) por articulacion, hora de captura
     '/mano/articulaciones',   # muneca + articulaciones (posicion + orientacion)
     '/mano/posicion',         # muneca
+    '/mano/nombres',          # nombre de cada pose de /mano/articulaciones (una vez)
 ]
 TOPICOS_MEDIAPIPE = [
     '/mano_mp/angulos',       # 15 angulos (grados), sin suavizar
@@ -105,6 +111,13 @@ def arrancar(context):
     os.makedirs(carpeta, exist_ok=True)
     salida = os.path.join(carpeta, f"{a['nombre']}_{datetime.now():%Y%m%d_%H%M%S}")
     acciones.append(LogInfo(msg=f'Grabando en {salida}: {" ".join(topicos)}'))
+
+    # --- Test para MATLAB: mide las falanges y exporta al terminar ---
+    if a['exportar'] == 'true':
+        acciones.append(Node(
+            package='exo_registro', executable='extractor', name='extractor',
+            output='screen',
+            parameters=[{'carpeta': a['tests'], 'bag': salida}]))
     acciones.append(ExecuteProcess(
         cmd=['ros2', 'bag', 'record', '-o', salida, *topicos],
         name='rosbag', output='screen'))
@@ -135,5 +148,9 @@ def generate_launch_description():
         DeclareLaunchArgument('show_image', default_value='true'),
         DeclareLaunchArgument('rviz', default_value='false',
                               description='Abrir RViz para ver la mano mientras graba'),
+        DeclareLaunchArgument('exportar', default_value='true',
+                              description='Exportar el test para MATLAB al terminar'),
+        DeclareLaunchArgument('tests', default_value='',
+                              description='Carpeta de los tests (vacio = matlab/tests)'),
         OpaqueFunction(function=arrancar),
     ])
