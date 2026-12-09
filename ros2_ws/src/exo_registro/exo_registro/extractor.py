@@ -93,6 +93,13 @@ def carpeta_por_defecto():
     return Path.home() / 'exo_tests'
 
 
+def nombre_punta(nombre):
+    """CapturyLive llama a las puntas '<Lado>Hand<Dedo>EE' (end effector) y el
+    bridge las publica asi: se pasan a '<dedo>_tip'. Los demas nombres no cambian."""
+    m = re.fullmatch(r'(?:Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)EE', nombre)
+    return f'{m.group(1).lower()}_tip' if m else nombre
+
+
 def segundos(stamp):
     return stamp.sec + 1e-9 * stamp.nanosec
 
@@ -148,7 +155,7 @@ class Extractor(Node):
 
     # -------------------------------------------------------------- 1. medir
     def on_nombres(self, msg):
-        self.nombres = msg.data.split(',')
+        self.nombres = [nombre_punta(n) for n in msg.data.split(',')]
 
     def on_poses(self, msg):
         self.ultimo = time.monotonic()

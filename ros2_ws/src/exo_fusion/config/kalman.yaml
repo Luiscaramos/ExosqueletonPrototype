@@ -1,0 +1,40 @@
+# Parametros del filtro de Kalman (exo_fusion/kalman_node).
+# Despues de cambiar este archivo: colcon build --packages-select exo_fusion
+# (o pasarlo directo: ros2 launch exo_fusion kalman.launch.py config:=<ruta a este archivo>)
+kalman:
+  ros__parameters:
+    # Ruido de cada fuente: desviacion estandar en grados [mcp, pip, dip].
+    # Mas grande = el filtro confia menos en esa fuente.
+    ruido_mp: [10.0, 10.0, 10.0]     # MediaPipe vs CapturyLive (aun por medir)
+    ruido_esp32: [5.0, 15.0, 15.0]   # errores RMS L2_mcp, L2_pip, L2_dip de finger_model.m
+
+    sigma_acel: 1000.0   # grados/s^2: que tan rapido puede cambiar la velocidad del dedo.
+                         # Mas grande = sigue movimientos rapidos, suaviza menos.
+    latencia_mp: 0.0     # s que la camara va atrasada (se resta a la hora de MediaPipe)
+    retraso: 0.15        # s de espera para ordenar las mediciones de las dos fuentes
+    max_hueco: 0.5       # s sin datos de un dedo -> ese dedo se reinicia
+    frecuencia: 30.0     # Hz de procesamiento y publicacion
+
+    # Modelo deslizamiento -> angulos de cada dedo (finger_model.m, nivel 2):
+    #   mcp = (180/pi) * (s - s0) / r_eff,   pip = k1 * mcp,   dip = k2 * pip
+    # r_eff en mm/rad, s0 en mm. r_eff = 0: aun sin estimar -> ese dedo usa solo MediaPipe.
+    index:
+      r_eff: 0.0
+      s0: 0.0
+      k1: 0.0
+      k2: 0.0
+    middle:
+      r_eff: 0.0
+      s0: 0.0
+      k1: 0.0
+      k2: 0.0
+    ring:
+      r_eff: 0.0
+      s0: 0.0
+      k1: 0.0
+      k2: 0.0
+    pinky:
+      r_eff: 0.0
+      s0: 0.0
+      k1: 0.0
+      k2: 0.0

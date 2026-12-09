@@ -10,7 +10,7 @@ terminar, exporta el test para MATLAB (matlab/tests/test_<numero>.csv).
 
 Uso:
   ros2 launch exo_registro registro.launch.py nombre:=sujeto1_abrir_cerrar
-  ros2 launch exo_registro registro.launch.py rviz:=true          # ver la mano mientras graba
+  ros2 launch exo_registro registro.launch.py rviz:=false         # sin RViz (abre por defecto)
   ros2 launch exo_registro registro.launch.py transporte:=udp     # ESP32 por WiFi
   ros2 launch exo_registro registro.launch.py captury:=false      # sin Captury
   ros2 launch exo_registro registro.launch.py tests:=~/mis_tests  # otra carpeta para el test
@@ -91,14 +91,14 @@ def arrancar(context):
             name='mano_mediapipe', output='screen',
             parameters=[{
                 'camera': int(a['camara']),
-                'hand': 'Left' if a['mano'] == 'left' else 'Right',
+                'hand': a['mano_mp'] or ('Left' if a['mano'] == 'left' else 'Right'),
                 'show_image': a['show_image'] == 'true',
                 'smoothing': 0.0,
             }]))
         topicos += TOPICOS_MEDIAPIPE
 
-    # --- RViz (opcional, solo para mirar) ---
-    if a['rviz'] == 'true':
+    # --- RViz (solo para mirar; necesita Captury: dibuja /mano/dedos) ---
+    if a['rviz'] == 'true' and a['captury'] == 'true':
         rviz_cfg = os.path.join(get_package_share_directory('captury_bridge'),
                                 'config', 'captury.rviz')
         acciones.append(Node(package='rviz2', executable='rviz2', name='rviz2',
@@ -144,9 +144,12 @@ def generate_launch_description():
         DeclareLaunchArgument('mano', default_value='left', description='left o right'),
         DeclareLaunchArgument('mediapipe', default_value='false',
                               description='Camara + MediaPipe (apagado por ahora)'),
+        DeclareLaunchArgument('mano_mp', default_value='',
+                              description='Mano que busca MediaPipe (Left/Right); vacio = la '
+                              'misma que mano. Si la camara ve el dorso, sale al reves'),
         DeclareLaunchArgument('camara', default_value='0'),
         DeclareLaunchArgument('show_image', default_value='true'),
-        DeclareLaunchArgument('rviz', default_value='false',
+        DeclareLaunchArgument('rviz', default_value='true',
                               description='Abrir RViz para ver la mano mientras graba'),
         DeclareLaunchArgument('exportar', default_value='true',
                               description='Exportar el test para MATLAB al terminar'),

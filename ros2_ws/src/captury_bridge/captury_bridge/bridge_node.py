@@ -155,6 +155,9 @@ class CapturyBridge(Node):
     # ------------------------------------------------------------------ conexion
     def conectar(self):
         """Intenta conectarse a CapturyLive hasta lograrlo."""
+        # rc.connect() se queda esperando sin decir nada si no hay red:
+        # este mensaje deja claro en que esta el nodo.
+        self.get_logger().info(f'Conectando a CapturyLive en {self.host}:{self.port}...')
         while rclpy.ok():
             rc = RemoteCaptury()
             if rc.connect(self.host, self.port):
