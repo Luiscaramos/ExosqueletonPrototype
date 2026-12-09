@@ -1,0 +1,62 @@
+% =====================================================================
+% Conference paper / final report draft (IEEE conference format)
+% Build from this folder:  latexmk -pdf paper.tex
+% IEEEtran.cls/.bst are copied here from CTAN; once texlive-publishers is
+% installed (sudo apt install texlive-publishers) they can be deleted.
+%
+% Status: SKELETON. Results are placeholders (\todo / --).
+% Project design decisions live here (not in the state of the art).
+% =====================================================================
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+% Visible notes in the PDF (empty the definition to hide them)
+\newcommand{\todo}[1]{\textcolor{red}{[\textbf{TODO:} #1]}}
+% Placeholder for a figure that does not exist yet
+\newcommand{\figplaceholder}[2]{%
+  \fbox{\parbox[c][#1][c]{0.95\linewidth}{\centering\footnotesize\textcolor{red}{#2}}}}
+
+\begin{document}
+
+\title{Calibration of a Tendon-Driven Hand Exoskeleton Model Using
+Low-Cost Onboard Sensing and Markerless Motion Capture
+\todo{working title}}
+
+\author{
+\IEEEauthorblockN{Luis Carlos Ramos \todo{co-authors}}
+\IEEEauthorblockA{\todo{affiliation} \\ \todo{e-mail}}
+}
+
+\maketitle
+
+\input{sections/00_abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_system_overview}
+\input{sections/04_finger_tendon_model}
+\input{sections/05_calibration_and_parameter_identification}
+\input{sections/06_results}
+\input{sections/07_discussion}
+\input{sections/08_conclusion_and_future_work}
+\input{sections/09_acknowledgment}
+
+\bibliographystyle{IEEEtran}
+\bibliography{../refs}
+
+\end{document}

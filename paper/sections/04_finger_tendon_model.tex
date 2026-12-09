@@ -1,0 +1,115 @@
+% =====================================================================
+\section{Finger--Tendon Model}
+\label{sec:model}
+% =====================================================================
+\subsection{Joint coupling and effective moment arm}
+The finger is driven as a single DoF. The MCP angle $\theta_1$ is taken as
+the generalized coordinate $q$, and the other joints follow it:
+\begin{equation}
+  \theta_1 = q, \qquad \theta_2 = k_1\, q, \qquad \theta_3 = k_2\, \theta_2,
+  \label{eq:coupling}
+\end{equation}
+with initial guesses $k_1 = 1$ and $k_2 = 2/3$, the latter reflecting the
+anatomical PIP--DIP coupling~\cite{sarac2019design}. If the tendon acts
+on joint $j$ with moment arm $r_j$, virtual work gives an effective moment
+arm
+\begin{equation}
+  r_{\mathrm{eff}} = r_1 + r_2 k_1 + r_3 k_1 k_2 ,
+  \label{eq:reff}
+\end{equation}
+and the tendon displacement at the finger is
+\begin{equation}
+  \Delta s_f = r_{\mathrm{eff}}\, \Delta q .
+  \label{eq:ds}
+\end{equation}
+
+\subsection{Closing and opening curves}
+\label{sec:hyst}
+With a rigid cable, (\ref{eq:ds}) gives one line between the slide
+position $s$ and the angle $q$. In the prototype the cable loop has slack
+and friction, so the finger follows a different line in each direction.
+The model therefore has one set of parameters per direction
+$d \in \{\mathrm{c}, \mathrm{o}\}$ (closing, opening):
+\begin{equation}
+  \hat q_m = \frac{s - s_0^{(d)}}{r_{\mathrm{eff}}^{(d)}} ,
+  \label{eq:hyst}
+\end{equation}
+where $s_0^{(d)}$ is the slide position with the finger straight. The
+direction is known from the sign of the motor command; while the motor is
+stopped, the last direction is kept. The distance between the two lines
+at the same angle is the hysteresis gap.
+
+\subsection{Quasi-static finger balance}
+At low speed, the tendon force $F$ at the finger balances the passive
+stiffness of the finger and a constant offset torque:
+\begin{equation}
+  r_{\mathrm{eff}}\, F = K_{\mathrm{eq}}\, q + \tau_0 ,
+  \label{eq:balance}
+\end{equation}
+where $K_{\mathrm{eq}}$ lumps joint stiffness reflected through the
+coupling, and $\tau_0$ collects gravity and pretension.
+
+\subsection{Sheath friction}
+Friction along the Bowden sheath follows the capstan equation. With $T_{in}$
+the tension at the actuator end,
+\begin{equation}
+  T_{in} =
+  \begin{cases}
+    F\, e^{+\mu\alpha} & \text{pulling (flexion)},\\
+    F\, e^{-\mu\alpha} & \text{releasing (extension)},
+  \end{cases}
+  \label{eq:capstan}
+\end{equation}
+where $\mu$ is the friction coefficient and $\alpha$ the total bend angle
+of the sheath. Only the product $\mu\alpha$ is identifiable.
+
+\subsection{Actuator, cable and antagonistic pair}
+The motor (torque $\tau_m$, angle $\theta_m$) and pulley of radius $r_p$
+give
+\begin{equation}
+  T_{in} = \frac{\tau_m}{r_p}, \qquad \Delta s_m = r_p\, \Delta\theta_m .
+  \label{eq:motor}
+\end{equation}
+With a DC motor, torque constant $k_t$, gear ratio $N$, efficiency $\eta$
+and no-load current $i_0$, $\tau_m \approx \eta N k_t (i - i_0)$. The
+cable of modulus $E$, section $A$ and length $L$ stretches between motor
+side $s_m$ and finger side $s_f$:
+\begin{equation}
+  k_c = \frac{EA}{L}, \qquad T = k_c\,(s_m - s_f) .
+  \label{eq:cable}
+\end{equation}
+With flexor and extensor cables, the net force on the finger is
+$F = F_{\mathrm{flex}} - F_{\mathrm{ext}}$.
+
+\subsection{Parameters and identifiability}
+Table~\ref{tab:params} lists the parameters. The posture estimate needs
+only the kinematic ones ($k_1$, $k_2$, $r_{\mathrm{eff}}^{(d)}$,
+$s_0^{(d)}$), which come from the slide position and the reference
+angles. The force-related ones need the cable tension. Without a load
+cell, tension is only known through the motor current, so
+$K_{\mathrm{eq}}$ and $\tau_0$ can be identified only up to the
+current-to-tension gain $c_i = \eta N k_t / r_p$, which must come from the
+motor datasheet or from one measurement with a known load. They are
+treated as exploratory in this work.
+
+\begin{table}[t]
+  \centering
+  \caption{Model parameters and how each one is obtained.}
+  \label{tab:params}
+  \footnotesize
+  \begin{tabular}{@{}p{1.2cm} p{2.6cm} p{3.6cm}@{}}
+    \toprule
+    Param. & Meaning & Source \\
+    \midrule
+    $k_1, k_2$ & Joint coupling & Captury angles, regression \\
+    $r_{\mathrm{eff}}^{(d)}$, $s_0^{(d)}$ \newline & Moment arm and zero, closing and opening & Slide $s$ (ToF) vs.\ $q$ (Captury), one fit per direction \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Force-related (exploratory, need calibrated current)}} \\
+    $K_{\mathrm{eq}}, \tau_0$ & Finger stiffness, offset & Quasi-static sweep (current vs.\ $q$) \\
+    $\mu\alpha$ & Sheath friction & Pull/release hysteresis \\
+    $k_c$ & Cable stiffness & $s_m - s_f$ vs.\ tension \\
+    $c_i$ & Current-to-tension gain & Datasheet / known load \todo{} \\
+    $r_p, N, k_t$ & Actuator constants & Datasheet / measured \\
+    \bottomrule
+  \end{tabular}
+\end{table}

@@ -1,0 +1,205 @@
+% =====================================================================
+\section{Results}
+\label{sec:results}
+% =====================================================================
+All values in this section come from the first round of recordings
+(December 9, 2026): one participant, left index finger, finger moved
+actively, slide position and CapturyLive only.
+
+\subsection{Joint coupling}
+In the free-finger session, $k_1$ was 0.77 in the two fast recordings
+and 1.03--1.12 in the two slow ones. A line through the origin fits
+these data poorly ($R^2 \le 0.64$): during flexion the PIP joint moves
+ahead of the MCP joint, so the PIP--MCP path is an arch rather than a
+line. With the exoskeleton, $k_1 = 1.21 \pm 0.06$ over the four
+recordings, with $R^2$ between 0.80 and 0.92 (Table~\ref{tab:results}).
+The exoskeleton recordings were also much slower
+(\SIrange{10}{12}{\degree/s} against \SIrange{40}{130}{\degree/s}), so
+these data cannot tell whether the steadier coupling comes from the
+device or from the speed. The DIP coupling is weak in both sessions
+($k_2$ between 0.58 and 0.73 with the exoskeleton, $R^2 = 0.25$--$0.66$),
+which matches the poor DIP tracking seen in the CapturyLive data.
+
+\subsection{Slide-to-angle model}
+Table~\ref{tab:results} lists the parameters fitted on each recording.
+The model used for the tests is the one of T4: $k_1 = 1.127$,
+$k_2 = 0.624$, $r_{\mathrm{eff}} = \SI{-84.9}{mm/rad}$ and
+$s_0 = \SI{92.7}{mm}$, which the ESP32 would compute as
+\begin{equation}
+  \theta_1 = -0.675\,(s - 92.72), \quad
+  \theta_2 = 1.127\,\theta_1, \quad
+  \theta_3 = 0.624\,\theta_2 ,
+  \label{eq:esp32model}
+\end{equation}
+with $s$ in mm and the angles in degrees. $r_{\mathrm{eff}}$ is negative
+because the slide moves towards the sensor while the finger closes.
+
+Across recordings, $r_{\mathrm{eff}}$ varies by 15\% and $s_0$ by
+\SI{8}{mm}, and both vary together: the larger $|r_{\mathrm{eff}}|$, the
+larger $s_0$. $s_0$ is the slide position extrapolated to MCP $=
+\SI{0}{\degree}$, at the edge of the recorded range, so slope and
+intercept compensate for each other. Within the recorded range, the
+predicted angles therefore differ less than the parameters suggest
+(Table~\ref{tab:errors}). Part of the spread may also come from how the
+exoskeleton sat on the hand in each recording~\cite{zhang2026kinematic}.
+
+\begin{table}[t]
+  \centering
+  \caption{Model parameters of the index finger fitted on each
+  recording. The model used for the tests is the one of T4.}
+  \label{tab:results}
+  \footnotesize
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Rec. & $k_1$ & $k_2$ & $r_{\mathrm{eff}}$ (mm/rad) & $s_0$ (mm) \\
+    \midrule
+    T4 & 1.127 & 0.624 & $-84.9$ & 92.7 \\
+    T6 & 1.222 & 0.581 & $-73.3$ & 76.6 \\
+    T7 & 1.200 & 0.727 & $-60.1$ & 76.5 \\
+    T8 & 1.280 & 0.676 & $-82.7$ & 87.6 \\
+    \midrule
+    Mean & 1.207 & 0.652 & $-75.3$ & 83.4 \\
+    SD   & 0.063 & 0.063 & 11.3    & 8.1  \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{test8_model_from_test4}
+  \caption{Test recording T8 with the model fitted on T4. Top, left and
+  centre: PIP against MCP and DIP against PIP (grey: CapturyLive; red:
+  model of T4; dashed black: T8 fitted on its own). Top right: level~1,
+  PIP and DIP predicted from the measured MCP over time (solid:
+  CapturyLive; dashed: model). Bottom left: joint angles against the
+  slide position (points: CapturyLive; lines: model). Bottom centre:
+  level~2, all three joints predicted from the slide alone over time
+  (solid: CapturyLive; dashed: model). Bottom right: finger poses given
+  by the coupling and the participant's phalanx lengths. Blue: MCP;
+  orange: PIP; yellow: DIP.}
+  \label{fig:validation}
+\end{figure*}
+
+\subsection{Prediction error}
+Table~\ref{tab:errors} gives the RMS error against CapturyLive.
+On the three test recordings, the slide alone predicts the MCP angle
+with an RMS error of \SI{7.9}{\degree} (\SIrange{6.3}{9.7}{\degree}),
+PIP with \SI{10.0}{\degree} and DIP with \SI{10.8}{\degree}.
+Fig.~\ref{fig:validation} shows T8, the recording with the lowest
+error. The finger moved through about \SIrange{0}{60}{\degree} at the MCP
+and \SIrange{0}{77}{\degree} at the PIP, so the error is about
+\SIrange{10}{15}{\percent} of the range of motion. The resolution of the
+distance sensor is not the limit: \SI{1}{mm} of slide corresponds to
+\SI{0.67}{\degree} of MCP. The PIP error is almost the same at both
+levels (\SI{9.1}{\degree} from the measured MCP, \SI{10.0}{\degree} from
+the slide), so most of it comes from the coupling, not from the slide.
+
+\begin{table}[t]
+  \centering
+  \caption{RMS error against CapturyLive (degrees) of the model fitted on
+  T4. Level~1: measured MCP in. Level~2: slide position in.}
+  \label{tab:errors}
+  \footnotesize
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{Level 1} & \multicolumn{3}{c}{Level 2} \\
+    \cmidrule(lr){2-3}\cmidrule(l){4-6}
+    Rec. & PIP & DIP & MCP & PIP & DIP \\
+    \midrule
+    T4 (fitting) & 6.1 & 11.5 & 6.0 & 7.7 & 11.4 \\
+    \midrule
+    T6 & 10.6 & 13.2 & 9.7 & 11.2 & 10.6 \\
+    T7 & 6.8 & 12.0 & 7.5 & 9.8 & 12.3 \\
+    T8 & 9.8 & 9.9 & 6.3 & 8.9 & 9.6 \\
+    \midrule
+    Mean T6--T8 & 9.1 & 11.7 & 7.9 & 10.0 & 10.8 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Closing and opening}
+\label{sec:res-hyst}
+Fitted separately on T4, the closing and opening lines are parallel
+($r_{\mathrm{eff}} = \SI{-82.5}{mm/rad}$ and \SI{-82.1}{mm/rad}) and
+shifted by \SI{10.5}{mm} of slide: $s_0 = \SI{85.2}{mm}$ closing and
+\SI{95.6}{mm} opening. At the same slide position, the finger is
+$\approx$\SI{7}{\degree} more flexed while opening than while closing.
+Used on the test recordings, the two lines lower the MCP error from
+\SI{7.9}{\degree} to \SI{6.7}{\degree} on average (T6
+\SI{9.1}{\degree}, T7 \SI{6.4}{\degree}, T8 \SI{4.5}{\degree}) and
+barely change PIP and DIP (\SI{9.9}{\degree} and \SI{11.1}{\degree}).
+
+This gap cannot yet be attributed to the transmission alone. A constant
+time offset between the ESP32 and CapturyLive clocks produces the same
+pattern: with the slide moving at about \SI{3}{mm/s}, an offset of 1 to
+\SI{2}{s} would shift the two directions by the observed amount, and the
+correlation between the slide and the CapturyLive angles is highest
+when the angles are shifted by \SIrange{0.75}{1.75}{s}. The slow
+movements of these recordings cannot separate the two causes; the fast
+movement planned at the start of each recording will.
+\todo{add the hysteresis figure ($s$ against MCP, closing and opening
+in two colours, with both lines)}
+
+\subsection{Pending results}
+\todo{next round: MediaPipe against CapturyLive with and without the
+exoskeleton; the Kalman filter on real recordings, with the angle and
+error figures over time; latency of each source; motor-driven sweeps;
+more recordings and fingers.}
+
+% ---------------------------------------------------------------------
+% Planned for the next round (kept for later; uncomment when filled)
+% ---------------------------------------------------------------------
+% \begin{figure}[t]
+%   \centering
+%   \figplaceholder{3.4cm}{Fig.: MCP angle of the index finger over time on
+%   a test recording. One line for CapturyLive (reference) and one for each
+%   estimator: model, MediaPipe, Kalman filter.}
+%   \caption{Joint angle over time: reference and the three estimators.}
+%   \label{fig:estimators}
+% \end{figure}
+%
+% \begin{figure}[t]
+%   \centering
+%   \figplaceholder{3.4cm}{Fig.: error against CapturyLive over time on the
+%   same recording, one line per estimator: model, MediaPipe, Kalman
+%   filter.}
+%   \caption{Error of each estimator against the reference.}
+%   \label{fig:error}
+% \end{figure}
+%
+% \begin{table}[t]
+%   \centering
+%   \caption{Error against CapturyLive on the test recordings (index
+%   finger, degrees).}
+%   \label{tab:estimators}
+%   \footnotesize
+%   \begin{tabular}{@{}llccc@{}}
+%     \toprule
+%     Estimator & Joint & RMSE & MAE & Max. \\
+%     \midrule
+%     Model (onboard)   & MCP & -- & -- & -- \\
+%                       & PIP & -- & -- & -- \\
+%     MediaPipe (webcam) & MCP & -- & -- & -- \\
+%                       & PIP & -- & -- & -- \\
+%     Kalman filter     & MCP & -- & -- & -- \\
+%                       & PIP & -- & -- & -- \\
+%     \bottomrule
+%   \end{tabular}
+% \end{table}
+%
+% \begin{table}[t]
+%   \centering
+%   \caption{Latency from capture to arrival at the recorder.}
+%   \label{tab:latency}
+%   \footnotesize
+%   \begin{tabular}{@{}lccc@{}}
+%     \toprule
+%     Source & Rate & Median & 95th perc. \\
+%     \midrule
+%     ESP32 (slide position) & \SI{10}{Hz} & -- & -- \\
+%     MediaPipe (webcam)     & \SI{30}{Hz} & -- & -- \\
+%     CapturyLive            & \SI{60}{Hz} & -- & -- \\
+%     Kalman filter update   & --          & -- & -- \\
+%     \bottomrule
+%   \end{tabular}
+% \end{table}

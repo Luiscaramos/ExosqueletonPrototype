@@ -1,0 +1,110 @@
+% =====================================================================
+\section{System Overview}
+\label{sec:system}
+% =====================================================================
+Fig.~\ref{fig:blocks} shows the architecture. An ESP32 drives one DC
+motor per finger, reads one distance sensor and one current sensor per
+finger, and publishes all readings to ROS~2 through micro-ROS. CapturyLive
+and, optionally, a MediaPipe camera node publish hand joint angles to the
+same ROS~2 graph, and a single launch file records everything into one
+rosbag.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/system_architecture}
+  \caption{System architecture. \todo{replace or complement with the
+  KiCad schematic exported to \texttt{figures/schematic.pdf} (KiCad:
+  File $\rightarrow$ Plot $\rightarrow$ PDF)}}
+  \label{fig:blocks}
+\end{figure}
+
+\subsection{Mechanical design}
+Each finger is a 1-DoF tendon-driven mechanism moved by a single motor.
+The cable forms a loop through Bowden sheaths between the actuator unit
+and the finger: turning the motor one way pulls the finger into flexion,
+and turning it the other way pulls it into extension. One motor therefore
+does the work of an antagonistic pair, at the cost of hysteresis when the
+direction changes. A slide moves with the cable at the actuator unit, and
+its position $s$ is what the distance sensor measures.
+\todo{pulley radius $r_p$, gearbox ratio, cable material, diameter and
+length, sheath type, length and total bend angle $\alpha$; photo or CAD
+figure.}
+
+\subsection{Electronics}
+The electronics (Table~\ref{tab:hardware}) follow the KiCad schematic in
+the project repository. All modules were chosen as ready-to-use breakout
+boards with fast delivery (Amazon/hobby distributors) so the prototype
+could be built and repaired within the research stay. All sensors share
+one I$^2$C bus at \SI{3.3}{V}: the four VL6180X start on the same address
+and are re-addressed at boot using their shutdown pins. Motors are driven
+by DRV8833 dual H-bridges, one per two fingers, with a shared sleep pin.
+The schematic includes a fifth driver and current sensor for a future
+thumb channel.
+
+\begin{table}[t]
+  \centering
+  \caption{Hardware of one finger channel (four channels in total).}
+  \label{tab:hardware}
+  \footnotesize
+  \begin{tabular}{@{}p{1.6cm}p{2.4cm}p{3.6cm}@{}}
+    \toprule
+    Function & Part & Configuration \\
+    \midrule
+    Controller & ESP32-DevKitC & Arduino framework, micro-ROS \\
+    Motor driver & DRV8833 module & PWM 8-bit ($\pm255$), sleep pin per pair \\
+    Motor & DC motor \todo{model} & Gearbox \todo{ratio}, pulley $r_p$ \todo{mm} \\
+    Stroke sensor & VL6180X (ToF) & \SI{1}{mm} resolution, $\approx$\SI{100}{ms} update, \SI{5}{mm} offset subtracted \\
+    Current sensor & INA219 & $R_{shunt}=\SI{0.1}{\ohm}$, current LSB \SI{10}{\micro A}, default ADC config \\
+    Power & \SI{12}{V} / \SI{6}{V} rails, MC00100 converter & \todo{confirm supply and motor voltage} \\
+    Position encoder & -- & \todo{none in firmware; confirm} \\
+    Load cell & -- & None \todo{confirm} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Firmware and control}
+The firmware runs a loop every $\approx$\SI{10}{ms}. Each iteration:
+\begin{enumerate}
+  \item refreshes the sensors;
+  \item applies a bang-bang position controller per finger: full PWM
+        towards the set point when the stroke error exceeds
+        \SI{\pm4}{mm}, stop otherwise;
+  \item publishes the data at \SI{10}{Hz}.
+\end{enumerate}
+As a safety rule, a finger whose distance reading is older than
+\SI{300}{ms} is stopped. For calibration the set point sweeps
+automatically between \SI{10}{mm} and \SI{40}{mm}, with a \SI{1}{s} pause
+at each end and a \SI{5}{s} timeout per movement.
+\todo{if the controller changes for the experiments (e.g., proportional
+PWM or slow ramps for quasi-static data), update here}
+
+\subsection{Communication, synchronization and recording}
+The ESP32 publishes \texttt{/esp32/sensores}
+(\texttt{std\_msgs/Float64MultiArray}). Each message holds a publish time
+plus, for every finger, the time and value of the distance reading, the
+time and value of the current reading, the motor command and the set
+point. Readings are time-stamped when they are \emph{sampled}, not when
+they are sent. The ESP32 clock is synchronized with the PC through
+micro-ROS every \SI{10}{s}, so the device data share the time base of the
+camera data. The CapturyLive bridge uses the RemoteCaptury
+library~\cite{remotecaptury} and stamps each pose with its capture time
+converted to the PC clock. Table~\ref{tab:topics} lists the recorded
+topics.
+
+\begin{table}[t]
+  \centering
+  \caption{Recorded ROS~2 topics.}
+  \label{tab:topics}
+  \footnotesize
+  \begin{tabular}{@{}p{2.9cm}p{2.25cm}p{2.35cm}@{}}
+    \toprule
+    Topic & Type & Content / rate \\
+    \midrule
+    \texttt{/esp32/sensores} & Float64MultiArray & 4 fingers $\times$ (t, $s$, t, $i$, PWM, set point); \SI{10}{Hz} \\
+    \texttt{/mano/angulos} & JointState & Captury flexion angles (deg), capture time; \SI{60}{Hz} \\
+    \texttt{/mano/\allowbreak articulaciones} & PoseArray & Wrist + hand joints (pose) \\
+    \texttt{/mano/posicion} & PointStamped & Wrist position \\
+    \texttt{/mano\_mp/angulos} & JointState & MediaPipe angles (optional); \SI{30}{Hz} \\
+    \bottomrule
+  \end{tabular}
+\end{table}

@@ -1,0 +1,26 @@
+% =====================================================================
+\begin{abstract}
+Hand exoskeletons for rehabilitation need to know the posture of the
+fingers. Dedicated joint sensors increase cost and complexity, and
+laboratory motion capture cannot be taken home. We present a
+tendon-driven hand exoskeleton built from off-the-shelf modules. Each
+finger is moved by one DC motor through a looped cable in Bowden sheaths
+and instrumented only with a time-of-flight distance sensor and a
+motor-current sensor. A kinematic model maps the position of the cable
+slide to the finger joint angles, with separate curves for closing and
+opening to account for the hysteresis of the transmission. Three
+estimators of the joint angles are compared against a multi-camera
+markerless motion capture system (CapturyLive): the model alone, webcam
+hand tracking (MediaPipe) alone, and a Kalman filter that joins both. All
+signals are time-stamped at capture on a common clock through micro-ROS
+and ROS~2 and recorded synchronously, which also gives the latency of
+each source.
+\todo{results: error of each estimator vs.\ CapturyLive, e.g., ``RMSE of
+X$^\circ$ at the MCP''; hysteresis gap; latency}.
+\todo{one-sentence conclusion}
+\end{abstract}
+
+\begin{IEEEkeywords}
+hand exoskeleton, tendon-driven actuation, Bowden cable, hysteresis,
+Kalman filter, markerless motion capture, hand tracking, ROS~2
+\end{IEEEkeywords}

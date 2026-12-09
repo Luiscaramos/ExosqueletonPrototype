@@ -1,0 +1,201 @@
+% =====================================================================
+\section{Experimental Methodology}
+\label{sec:calibration}
+% =====================================================================
+The experiment answers one question: how close to the laboratory
+reference is the finger posture obtained with equipment that can be taken
+home? Three estimators are compared against CapturyLive: the model fed
+by the onboard distance sensor, webcam hand tracking (MediaPipe), and a
+Kalman filter that joins both. The first round of recordings (December 9,
+2026), reported here, covers the model alone. MediaPipe was not recorded
+in it, so the other two estimators are described in this section and
+evaluated in a later round.
+
+\subsection{Participant and setup}
+One healthy participant (the first author) wore the exoskeleton on the
+left hand. Only the index finger channel was mounted and wired (distance
+sensor and motor). The ESP32 sent its data over WiFi (UDP) to the
+micro-ROS agent on the PC, and CapturyLive tracked the left hand at
+\SI{60}{Hz}. The phalanx lengths of the index finger, taken from the
+CapturyLive skeleton, were \SI{40.2}{mm}, \SI{26.8}{mm} and
+\SI{17.9}{mm} (proximal, middle, distal). Each trial was recorded into
+one rosbag with the launch file \texttt{exo\_registro}.
+
+\subsection{Recording sessions}
+Two sessions were recorded on the same day.
+
+\emph{Session 1, free finger.} Without the exoskeleton, the participant
+flexed and extended the index finger in four recordings of
+\SIrange{19}{38}{s}, with CapturyLive only. Two were fast (90th
+percentile of the MCP angular speed $\approx$\SI{130}{\degree/s}) and two
+slower (\SIrange{40}{49}{\degree/s}). They give the joint coupling of the
+bare finger.
+
+\emph{Session 2, exoskeleton.} Seven recordings of \SIrange{7}{71}{s}
+were made with the exoskeleton on, CapturyLive and the ESP32. Three were
+excluded before the analysis: in one the distance sensor stopped after
+\SI{10}{s} and the slide did not move, one has no ESP32 data, and one
+lasted \SI{7}{s} with little finger motion. The other four
+(Table~\ref{tab:recordings}) last \SI{175}{s} in total. They are named
+after their file numbers (T4, T6, T7, T8).
+
+\begin{table}[t]
+  \centering
+  \caption{Recordings of the exoskeleton session used in the analysis
+  (index finger). Slide samples are distinct ESP32 readings; paired
+  samples have a CapturyLive sample closer than \SI{0.1}{s}.}
+  \label{tab:recordings}
+  \footnotesize
+  \begin{tabular}{@{}lccccl@{}}
+    \toprule
+    Rec. & Dur. (s) & Slide / paired & $s$ (mm) & MCP (\si{\degree}) & Role \\
+    \midrule
+    T4 & 42.9 & 389 / 389 & 10--80 & 4--57 & fitting \\
+    T6 & 52.4 & 478 / 477 & 2--77  & 4--60 & test \\
+    T7 & 39.0 & 353 / 352 & 14--76 & 1--56 & test \\
+    T8 & 40.5 & 364 / 364 & 6--81  & 6--58 & test \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Session 2 departed from the planned protocol in three ways.
+\begin{enumerate}
+  \item \emph{The motor did not move the slide.} The firmware sweep ran
+        and its commands were recorded, but the slide moved in both
+        directions under the same full command, and the measured motor
+        current stayed at about \SI{2}{mA} whether the command was full
+        or zero. The participant therefore moved the finger actively,
+        with slow flexion and extension (90th percentile of the MCP
+        speed \SIrange{10}{12}{\degree/s}), and the slide followed the
+        finger through the cable. These recordings identify the
+        transmission from the finger to the slide, not the
+        motor-driven case. \todo{find out why the motor was not powered}
+  \item \emph{The index finger was wired to the ESP32 channel of the
+        middle finger.} The slide position correlates with the
+        CapturyLive index MCP angle ($r = -0.92$ to $-0.96$) and only
+        weakly with the middle finger ($r \approx -0.5$). The channel was
+        reassigned to the index finger when the data were exported (the
+        ESP32 rows of channels~1 and~2 were swapped); no value was
+        changed.
+  \item \emph{No synchronization movement.} The recordings did not start
+        with the hand still and one fast movement, so the agreement
+        between the ESP32 and CapturyLive clocks could not be checked
+        (Section~\ref{sec:res-hyst}).
+\end{enumerate}
+
+\subsection{Data export and pairing}
+The ROS~2 node \texttt{exo\_registro/extractor} exports each rosbag to
+one text file: the phalanx lengths, then one row per sample with its
+capture time and finger. Slide samples carry the ESP32 sampling time,
+synchronized with the PC clock through micro-ROS, and CapturyLive
+samples carry the capture time converted to the PC clock. The MATLAB
+script \texttt{finger\_model.m} reads these files without ROS. The ESP32
+delivered new slide readings at \SIrange{9.1}{9.3}{Hz}. For each slide
+sample, the CapturyLive angles are interpolated linearly at its time;
+slide samples with no CapturyLive sample within \SI{0.1}{s} are dropped.
+
+\subsection{Model identification}
+The model is fitted on one recording (T4, the first valid one) and
+tested on the other three (T6--T8), which take no part in the fit.
+\begin{enumerate}
+  \item \textbf{Coupling.} $k_1$ and $k_2$ are fitted by least squares
+        through the origin on all CapturyLive samples
+        (\ref{eq:coupling}).
+  \item \textbf{Slide to MCP.} One straight line between the slide
+        position $s$ and the CapturyLive MCP angle is fitted by least
+        squares on the paired samples, which gives $r_{\mathrm{eff}}$ and
+        $s_0$ of (\ref{eq:hyst}) for both directions together.
+  \item \textbf{Closing and opening.} Because the motor command did not
+        follow the motion, each paired sample is labelled from the sign
+        of the slide velocity instead: closing when $s$ decreases,
+        opening when it increases. The velocity is taken from the slide
+        signal smoothed over 9 samples ($\approx$\SI{1}{s}); below
+        \SI{1}{mm/s} the last direction is kept. One line per direction
+        is fitted on T4, with $k_1$ and $k_2$ shared. \todo{this step was
+        computed with a separate Python check: add it to
+        \texttt{finger\_model.m}; the centred smoothing uses future
+        samples, so a causal version is needed on the ESP32}
+\end{enumerate}
+To see how much the parameters change from one recording to another,
+each recording is also fitted on its own in the same way.
+
+\subsection{Estimators}
+\label{sec:estimators}
+\begin{itemize}
+  \item \textbf{Model (onboard only).} It is checked at two levels.
+        Level~1 takes the measured MCP angle and predicts PIP and DIP
+        with (\ref{eq:coupling}); it tests the coupling alone. Level~2
+        takes only the slide position and predicts all three joints with
+        (\ref{eq:hyst}) and (\ref{eq:coupling}); this is what the ESP32
+        will compute, and it needs no camera.
+  \item \textbf{MediaPipe (webcam only).} The joint angles computed from
+        the hand landmarks of one webcam at
+        \SI{30}{Hz}~\cite{sprague2025evaluation} \todo{camera model and
+        position}.
+  \item \textbf{Kalman filter (onboard and webcam).} Implemented as a
+        separate ROS~2 node (\texttt{exo\_fusion}), one filter per
+        finger. The state holds the three joint angles
+        $\boldsymbol\theta = [\theta_1\;\theta_2\;\theta_3]^T$ and their
+        velocities, with a constant-velocity model between samples:
+        \begin{equation}
+          x_{k+1} =
+          \begin{bmatrix} I & \Delta t\, I \\ 0 & I \end{bmatrix} x_k + w_k ,
+          \qquad z_k = \begin{bmatrix} I & 0 \end{bmatrix} x_k + v_k ,
+          \label{eq:kalman}
+        \end{equation}
+        where $x = [\boldsymbol\theta^T\;\dot{\boldsymbol\theta}^T]^T$ and
+        $w_k$ is a white angular acceleration of standard deviation
+        $\sigma_a$. The three angles from MediaPipe and the three angles
+        that the model computes from $s$ are both measurements $z_k$ of
+        the same state, each with its own diagonal noise covariance: for
+        the model, the level-2 errors of Table~\ref{tab:errors}; for
+        MediaPipe, its error against CapturyLive \todo{to be measured}.
+        A joint missing from a message is left out of that update. The
+        measurements are applied in order of capture time: they wait in
+        a queue for \SI{0.15}{s}, so that a message that arrives late is
+        still applied in its place. The covariance is updated in Joseph
+        form, and a finger is reinitialized after \SI{0.5}{s} without
+        data. The node publishes the angles and their standard deviations
+        at \SI{30}{Hz}. On synthetic data (MediaPipe at \SI{30}{Hz} with
+        \SI{8}{\degree} noise, slide at \SI{10}{Hz} with \SI{0.5}{mm}
+        noise and \SI{20}{ms} delay), the RMS error fell from
+        $\approx$\SI{8}{\degree} to \SIrange{4.5}{5.2}{\degree} with
+        MediaPipe alone and to \SIrange{1.5}{1.9}{\degree} with both
+        sources, and the published standard deviation matched the actual
+        error. It has not been run on real recordings yet.
+\end{itemize}
+None of the three needs the reference at run time: CapturyLive is used
+once, to fit the model and to set the noise values of the filter.
+
+\subsection{Latency}
+Every message carries the time at which its data were captured: the
+sampling time on the ESP32, the capture time of CapturyLive, and the
+time the webcam driver received the frame. The rosbag stores the time at
+which each message arrived at the recorder. The latency of a source is
+the difference between both times, reported as median and 95th
+percentile. For the Kalman filter, the computing time of one update is
+added to the latency of the measurement that triggers it.
+\todo{not computed for the first round}
+
+\subsection{Evaluation}
+The errors are computed on the test recordings only (T6--T8); the error
+of T4 is shown only for reference. The CapturyLive angle is interpolated
+at the time of each estimate, the error is
+$e(t) = \hat\theta(t) - \theta_{\mathrm{ref}}(t)$, and the root-mean-square
+error is reported per joint, in degrees, for each recording and as the
+mean of the three. \todo{add the mean absolute and maximum errors, and
+closing and opening separately}
+
+\subsection{Motor current (exploratory)}
+The motor current is recorded in every trial. If the current sensors can
+be calibrated, the sheath friction follows from the currents measured at
+the same angle while pulling and releasing (\ref{eq:capstan}):
+\begin{equation}
+  \mu\alpha = \tfrac{1}{2}\ln\!\left(
+  \frac{i_{\mathrm{pull}}(q)-i_0}{i_{\mathrm{rel}}(q)-i_0}\right),
+\end{equation}
+and the finger stiffness and offset from a linear fit of
+(\ref{eq:balance}). These force-related parameters are not needed by the
+estimators of Section~\ref{sec:estimators}. In the first round the motor
+did not drive the slide and the current stayed near zero, so none of
+them could be identified. \todo{keep or remove after the next round}

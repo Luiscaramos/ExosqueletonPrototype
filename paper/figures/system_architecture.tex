@@ -1,0 +1,36 @@
+% System block diagram (TikZ), included from sections/03_system_overview.tex
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+      font=\scriptsize,
+      blk/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, inner sep=2pt},
+      grp/.style={draw, dashed, rounded corners=3pt, inner sep=4pt},
+      arr/.style={-{Stealth[length=1.5mm]}}]
+    % --- exoskeleton (top row) ---
+    \node[blk] (vl6) at (0,0.55)  {VL6180X $\times4$\\ToF, I$^2$C};
+    \node[blk] (ina) at (0,-0.55) {INA219 $\times4$\\current, I$^2$C};
+    \node[blk] (esp) at (2.05,0)  {ESP32\\DevKitC};
+    \node[blk] (drv) at (4.0,0)  {DRV8833\\$\times2$};
+    \node[blk] (mot) at (5.9,0)  {DC motor\\$\times4$};
+    \node[blk] (fin) at (7.95,0)  {Finger\\Bowden cables};
+    \draw[arr] (vl6.east) -- (esp.west |- vl6.east);
+    \draw[arr] (ina.east) -- (esp.west |- ina.east);
+    \draw[arr] (esp) -- node[above]{PWM} (drv);
+    \draw[arr] (drv) -- (mot);
+    \draw[arr] (mot) -- (fin);
+    \draw[arr, densely dotted] (fin.north) -- ++(0,0.45) -| node[pos=0.25, above]{stroke $s_m$ (cable carriage)} ([xshift=-3mm]vl6.west) -- (vl6.west);
+    % --- PC (bottom row) ---
+    \node[blk] (cap) at (0,-2.35)    {CapturyLive\\ROS~2 bridge};
+    \node[blk] (age) at (2.05,-2.35) {micro-ROS\\agent};
+    \node[blk] (bag) at (4.75,-2.35) {ROS~2 graph\\$\rightarrow$ rosbag};
+    \node[blk] (mp)  at (7.4,-2.35) {MediaPipe\\(optional)};
+    \draw[arr] (esp) -- node[right]{serial / WiFi} (age);
+    \draw[arr] (age) -- (bag);
+    \draw[arr] (cap.south) -- ++(0,-0.3) -| (bag.south);
+    \draw[arr] (mp) -- (bag);
+    \begin{scope}[on background layer]
+      \node[grp, fit=(vl6)(ina)(esp)(drv)(mot)(fin), yshift=1mm, minimum height=2.3cm,
+            label={[font=\scriptsize, anchor=north east]north east:Exoskeleton}] {};
+      \node[grp, fit=(cap)(age)(bag)(mp), minimum height=1.25cm,
+            label={[font=\scriptsize, anchor=north east]south east:PC, ROS~2 Humble}] {};
+    \end{scope}
+  \end{tikzpicture}}

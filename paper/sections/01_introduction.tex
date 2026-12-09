@@ -1,0 +1,34 @@
+% =====================================================================
+\section{Introduction}
+% =====================================================================
+Stroke affects 11.9~million people every year, and many keep a lasting
+impairment of the hand~\cite{feigin2024gbd}. Hand exoskeletons can
+provide intensive, repeatable therapy~\cite{gherman2025robotic}, but they
+need an estimate of finger posture both to control the therapy and to
+evaluate it~\cite{sarac2019design}. Dedicated joint sensors add cost,
+volume and wiring. Instead, the posture can be inferred from the actuator
+once a model maps actuator variables to joint
+angles~\cite{dinatale2026resource,zhang2026kinematic}. Such models are
+usually identified with temporary sensors or marker-based motion capture,
+which are intrusive and hard to repeat for every user. A laboratory
+multi-camera system is also too expensive to take home, whereas a webcam
+is not: the aim of this work is a posture estimate that needs only the
+exoskeleton and, at most, one ordinary webcam.
+\todo{tighten; 1 paragraph motivation + 1 paragraph gap}
+
+\paragraph*{Contributions}
+\begin{itemize}
+  \item A low-cost, tendon-driven, four-finger hand exoskeleton built
+        entirely from off-the-shelf modules (ESP32, DRV8833, VL6180X,
+        INA219).
+  \item A kinematic finger--tendon model with joint coupling, an
+        effective moment arm and separate closing and opening curves for
+        the hysteresis of the single-motor looped cable.
+  \item A synchronized acquisition pipeline (micro-ROS, ROS~2, rosbag)
+        including, to our knowledge, the first ROS~2 bridge for
+        CapturyLive.
+  \item A comparison of three posture estimators against markerless
+        motion capture: the model with onboard sensing, webcam hand
+        tracking, and a Kalman filter that joins both, with the latency
+        of each source \todo{once results exist}.
+\end{itemize}
