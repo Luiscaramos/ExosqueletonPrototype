@@ -13,7 +13,8 @@
 //                and for typing the set point in the Serial Monitor.
 //   ROS_SERIAL : micro-ROS over the USB cable. Serial belongs to micro-ROS,
 //                so debug prints are muted and Serial set point input is off.
-const RosTransport ROS_TRANSPORT = ROS_SERIAL;
+//const RosTransport ROS_TRANSPORT = ROS_SERIAL;
+const RosTransport ROS_TRANSPORT = ROS_WIFI;
 
 // Debug output: goes to Serial in WiFi mode, is discarded in cable mode
 class NullPrint : public Print {
