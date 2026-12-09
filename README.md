@@ -19,6 +19,7 @@ together.
 | `ros2_ws/src/mano_mediapipe/` | ROS 2 node: webcam + MediaPipe → finger angles |
 | `ros2_ws/src/captury_bridge/` | ROS 2 node: CapturyLive → finger angles and joint positions |
 | `ros2_ws/src/exo_registro/` | One launch file that records everything, and the node that exports a test for MATLAB |
+| `ros2_ws/src/exo_fusion/` | Kalman filter: MediaPipe + ESP32 → finger angles |
 | `third_party/remotecaptury/` | Captury's Python library with a small patch this project needs |
 | `matlab/` | MATLAB script that estimates the finger model from the exported tests |
 | `test_scripts/` | Stand-alone Python script from an earlier demo |
@@ -187,7 +188,7 @@ sudo apt install ros-humble-plotjuggler-ros
 
 ## 3. Running each part on its own
 
-Each part below can run alone. Section 3.5 runs them all together.
+Each part below can run alone. Section 3.6 runs them all together.
 
 ### 3.1 ESP32 only: the micro-ROS agent
 
@@ -229,7 +230,7 @@ ros2 run mano_mediapipe mediapipe_node --ros-args \
 | Parameter | Default | Meaning |
 |---|---|---|
 | `camera` | `0` | Camera index (`0` = `/dev/video0`) |
-| `hand` | `Right` | Hand to follow: `Right` or `Left` |
+| `hand` | `Right` | Hand to follow: `Right` or `Left`. If the camera sees the back of the hand, MediaPipe swaps the names: pick the other one (the angles are the same) |
 | `smoothing` | `0.5` | 0 = raw angles; closer to 1 = smoother and slower |
 | `rate` | `30.0` | How often a frame is read (Hz) |
 | `show_image` | `true` | Show the camera window |
@@ -333,7 +334,44 @@ ros2 bag play ~/exo_bags/<bag folder>
 The result is `test_<number>.csv`. Its format is described at the top of
 `matlab/finger_model.m`.
 
-### 3.5 Everything together: record a test
+### 3.5 Kalman filter: MediaPipe + ESP32
+
+Combines MediaPipe and the ESP32 into one estimate of the angles of the four
+exoskeleton fingers. It needs MediaPipe and/or the ESP32 running (sections
+3.1 and 3.2), live or from `ros2 bag play`.
+
+```bash
+ros2 launch exo_fusion kalman.launch.py
+```
+
+- MediaPipe measures the angles directly.
+- The ESP32 slide `s` is turned into angles with the model from MATLAB:
+  `mcp = (180/π)(s − s0)/r_eff`, `pip = k1·mcp`, `dip = k2·pip`.
+- Each source is trusted according to its error: the smaller the error, the
+  more the filter follows it.
+
+The parameters are in `ros2_ws/src/exo_fusion/config/kalman.yaml`:
+
+| Parameter | Default | Where the value comes from |
+|---|---|---|
+| `index.r_eff`, `index.s0`, `index.k1`, `index.k2` (same for `middle`, `ring`, `pinky`) | `0` | `finger_model.m` on a test with the exoskeleton. While `r_eff` is `0` that finger uses MediaPipe only |
+| `ruido_esp32` | `[5, 15, 15]` | Error of the ESP32 model in degrees [mcp, pip, dip]: `L2_mcp`, `L2_pip`, `L2_dip` from `finger_model.m` |
+| `ruido_mp` | `[10, 10, 10]` | Error of MediaPipe in degrees [mcp, pip, dip], compared with CapturyLive |
+| `sigma_acel` | `1000` | How fast the finger can change speed (degrees/s²). Larger follows fast moves better, smooths less |
+| `latencia_mp` | `0.0` | Seconds the camera lags behind; subtracted from the MediaPipe time |
+| `retraso` | `0.15` | Seconds the filter waits to put the two sources in time order |
+
+After editing the YAML, rebuild (`colcon build --packages-select exo_fusion`)
+or pass the file directly: `ros2 launch exo_fusion kalman.launch.py config:=<path>`.
+
+It publishes:
+
+- `/mano_kf/angulos`: 12 angles (`index_mcp` … `pinky_dip`) in degrees, and
+  their speeds in degrees/s. Same names as Captury and MediaPipe, so they can
+  be plotted together.
+- `/mano_kf/sigma`: how uncertain each angle is, in degrees.
+
+### 3.6 Everything together: record a test
 
 One command starts the agent, the bridge, the extractor and the recording:
 
@@ -360,16 +398,18 @@ Each source can be switched on or off:
 | `captury_host` | `192.168.4.1` | Address of the CapturyLive PC |
 | `mano` | `left` | `left` or `right`, for Captury and MediaPipe |
 | `mediapipe` | `false` | Start MediaPipe and record its topics |
+| `mano_mp` | (same as `mano`) | `Left` or `Right` for MediaPipe only. MediaPipe names the hand by how it looks: if the camera sees the back of the hand it gets the name backwards, so use the other one |
 | `camara` | `0` | Camera index for MediaPipe |
 | `show_image` | `true` | Show the camera window |
-| `rviz` | `false` | Open RViz to watch the hand |
+| `rviz` | `true` | Open RViz to watch the hand and the measured phalanx lengths (only with `captury:=true`) |
 | `exportar` | `true` | Run the extractor and write the test file |
 | `tests` | `matlab/tests` | Folder for the test file |
 
 Examples:
 
 ```bash
-ros2 launch exo_registro registro.launch.py mediapipe:=true rviz:=true
+ros2 launch exo_registro registro.launch.py mediapipe:=true          # add the camera
+ros2 launch exo_registro registro.launch.py rviz:=false              # without RViz
 ros2 launch exo_registro registro.launch.py transporte:=udp          # ESP32 over WiFi
 ros2 launch exo_registro registro.launch.py captury:=false           # without Captury
 ros2 launch exo_registro registro.launch.py tests:=~/my_tests        # other test folder
@@ -380,17 +420,43 @@ ros2 launch exo_registro registro.launch.py exportar:=false          # bag only
 
 ## 4. Analysing a test in MATLAB
 
-Open `matlab/finger_model.m`, set the test numbers and the finger at the top,
-and run it:
+Open `matlab/finger_model.m`, set the tests, the test the model is estimated
+on, and the finger at the top, then run it:
 
 ```matlab
-tests  = [1 2 3];
-finger = "index";
+tests      = [1 2];     % tests to check
+paramsFrom = 1;         % test whose model is used for all of them
+finger     = "index";
 ```
 
-For each test it estimates the model parameters, prints them, and draws the
-model response against the real data. MATLAB does not connect to ROS; it
-only reads the test files.
+The model has two levels:
+
+- **Level 1, finger coupling**: `pip = k1 · mcp`, `dip = k2 · pip`. It needs
+  CapturyLive only, so it works for tests with or without the exoskeleton.
+- **Level 2, motor slide to finger**: `mcp = (s − s0) / r_eff`. It needs the
+  ESP32 slide position, so it only works for tests with the exoskeleton.
+
+The script estimates the model on the `paramsFrom` test, predicts the angles
+of every test in `tests`, and prints the error in degrees. A small error on
+the other tests means one test predicts the others. It also prints each
+test's own parameters, draws one figure per test and, when the model has
+level 2, prints the equations in the form the ESP32 will compute.
+
+Typical runs, with tests 1–2 recorded without the exoskeleton and 3–4 with it:
+
+```matlab
+tests = [1 2];  paramsFrom = 1;   % free test 1 predicts free test 2
+tests = [3 4];  paramsFrom = 3;   % exoskeleton test 3 predicts test 4
+tests = [1 3];  paramsFrom = 1;   % does the free-finger coupling hold inside the exoskeleton?
+```
+
+To record a test without the exoskeleton (CapturyLive only):
+
+```bash
+ros2 launch exo_registro registro.launch.py nombre:=free_finger_1 esp32:=false agente:=false
+```
+
+MATLAB does not connect to ROS; it only reads the test files.
 
 ---
 
