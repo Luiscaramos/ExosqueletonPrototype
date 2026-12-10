@@ -12,9 +12,8 @@ rosbag.
 \begin{figure}[t]
   \centering
   \input{figures/system_architecture}
-  \caption{System architecture. \todo{replace or complement with the
-  KiCad schematic exported to \texttt{figures/schematic.pdf} (KiCad:
-  File $\rightarrow$ Plot $\rightarrow$ PDF)}}
+  \caption{System architecture: exoskeleton electronics (top) and PC-side
+  ROS~2 recording (bottom). Fig.~\ref{fig:schematic} gives the circuit.}
   \label{fig:blocks}
 \end{figure}
 
@@ -25,14 +24,14 @@ and the finger: turning the motor one way pulls the finger into flexion,
 and turning it the other way pulls it into extension. One motor therefore
 does the work of an antagonistic pair, at the cost of hysteresis when the
 direction changes. A slide moves with the cable at the actuator unit, and
-its position $s$ is what the distance sensor measures.
-\todo{pulley radius $r_p$, gearbox ratio, cable material, diameter and
-length, sheath type, length and total bend angle $\alpha$; photo or CAD
-figure.}
+its position $s$ is what the distance sensor measures. The cable is a
+\SI{0.52}{mm} polycarbonate fishing line (Decathlon).
+\todo{Adrian's to do: screw lead, cable length, sheath type, length and
+total bend angle $\alpha$; photo or CAD figure.}
 
 \subsection{Electronics}
 The electronics (Table~\ref{tab:hardware}) follow the KiCad schematic in
-the project repository. All modules were chosen as ready-to-use breakout
+Fig.~\ref{fig:schematic}. All modules were chosen as ready-to-use breakout
 boards with fast delivery (Amazon/hobby distributors) so the prototype
 could be built and repaired within the research stay. All sensors share
 one I$^2$C bus at \SI{3.3}{V}: the four VL6180X start on the same address
@@ -40,6 +39,21 @@ and are re-addressed at boot using their shutdown pins. Motors are driven
 by DRV8833 dual H-bridges, one per two fingers, with a shared sleep pin.
 The schematic includes a fifth driver and current sensor for a future
 thumb channel.
+\todo{rename the motor variables in the DEMO\_1 firmware to match the
+schematic: firmware M1/M2 are schematic M2/M1, and IN1/IN2 are swapped on
+M3 and M4}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[trim=32 33 100 34, clip, width=\textwidth]{Schematics}
+  \caption{Electronics schematic (KiCad). An ESP32-DevKitC drives one
+  DRV8833 per channel; an INA219 measures each driver's supply current;
+  each finger board (bottom left) carries a VL6180X distance sensor and the
+  motor, and plugs into connectors J1.x; all sensors share one I$^2$C bus;
+  an MC00100 converter turns the \SI{12}{V} supply into \SI{6}{V}. The fifth
+  channel is for a future thumb. The table lists the I$^2$C addresses.}
+  \label{fig:schematic}
+\end{figure*}
 
 \begin{table}[t]
   \centering
@@ -52,12 +66,12 @@ thumb channel.
     \midrule
     Controller & ESP32-DevKitC & Arduino framework, micro-ROS \\
     Motor driver & DRV8833 module & PWM 8-bit ($\pm255$), sleep pin per pair \\
-    Motor & DC motor \todo{model} & Gearbox \todo{ratio}, pulley $r_p$ \todo{mm} \\
+    Motor & Steren DC motor & 100:1 gearbox, screw drive \\
     Stroke sensor & VL6180X (ToF) & \SI{1}{mm} resolution, $\approx$\SI{100}{ms} update, \SI{5}{mm} offset subtracted \\
     Current sensor & INA219 & $R_{shunt}=\SI{0.1}{\ohm}$, current LSB \SI{10}{\micro A}, default ADC config \\
-    Power & \SI{12}{V} / \SI{6}{V} rails, MC00100 converter & \todo{confirm supply and motor voltage} \\
-    Position encoder & -- & \todo{none in firmware; confirm} \\
-    Load cell & -- & None \todo{confirm} \\
+    Power & \SI{5}{V} supply & -- \\
+    Position encoder & -- & Not used \\
+    Load cell & -- & To be added \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -75,8 +89,10 @@ As a safety rule, a finger whose distance reading is older than
 \SI{300}{ms} is stopped. For calibration the set point sweeps
 automatically between \SI{10}{mm} and \SI{40}{mm}, with a \SI{1}{s} pause
 at each end and a \SI{5}{s} timeout per movement.
-\todo{if the controller changes for the experiments (e.g., proportional
-PWM or slow ramps for quasi-static data), update here}
+The experiments use this same on/off controller: at each end of the
+sweep the motor reverses direction at full PWM. The 100:1 gearbox makes
+the finger move slowly. This limits the speed of the device, but it also
+keeps the motion quasi-static, so no PWM ramp is needed.
 
 \subsection{Communication, synchronization and recording}
 The ESP32 publishes \texttt{/esp32/sensores}
